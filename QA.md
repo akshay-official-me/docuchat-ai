@@ -1,0 +1,30 @@
+# QA — docuchat-ai (commit e38bf93)
+
+**Verdict: PASS** (no blockers; 6 non-blocking fixes below). Reviewed 2026-11-30.
+
+## Gates
+| Check | Result |
+|---|---|
+| `npm run lint` | pass |
+| `npm test` | 15/15 pass |
+| `npm run build` | **pass with `NODE_ENV=production`**; fails with `NODE_ENV=development` (see #1) |
+| `npm run e2e` (3 Playwright: demo cited answer + highlight, upload TXT + extractive fallback, theme toggle + BYOK note) | 3/3 pass |
+| `npm audit --omit=dev` | 0 vulnerabilities |
+| Secrets in git history / tree | none found (searched `sk-…`, `AIza…`) |
+
+## Security review
+- Key handling: OK. Key lives only in the zustand/in-memory store (`ai-mode-panel.tsx:42`, `type=password`, `autoComplete=off`); no persist, no localStorage use except the theme, no `console.*` in src. Key appears only in request headers (`llm.ts:20,29,39`); error text shows provider body only (`llm.ts:78`).
+- BYOK request construction verified by code + `tests/llm.test.ts` (OpenAI Bearer, Anthropic x-api-key + browser-access header, Gemini x-goog-api-key header, not in URL). 401/403 give "check your API key" (`llm.ts:78`). **A real call with a bad or real key was not run (no key).**
+- XSS: OK. `answer.tsx` renders only React text nodes, `<strong>` and numbered buttons; no `dangerouslySetInnerHTML`. `Passage` marks are text children.
+- Prompt injection: reasonable (system rule + delimited sources, `prompt.ts:3-4,13`); not a hard guarantee. Output is text-only so impact is limited to answer quality.
+
+## Findings
+1. **Low (process)** — build fails under `NODE_ENV=development` (`/_global-error` prerender "useContext of null", a Next 16 quirk). Build is fine in production mode. Fix: document `NODE_ENV=production npm run build` in README/PROGRESS; do not use the dev env for build.
+2. **Medium** — `src/lib/embed.ts:6` imports `@huggingface/transformers@3.7.2` from jsDelivr at runtime with no SRI (dynamic `import()` cannot take SRI) and the model weights are fetched from Hugging Face. Version is pinned (good), but a CDN compromise would run code on the page that handles the user's API key. Fix: self-host/vendor transformers.js and the worker/WASM in `public/` (or bundle it), and add a CSP; at minimum add the README note below (#3).
+3. **Low (honesty)** — README says document text never leaves the device and the key is "sent only to the provider you choose". Both are true for text, but the first-use CDN + model download (jsDelivr, huggingface.co) is a third-party network request and is not disclosed. Fix: add one sentence in README "Privacy" listing those two hosts.
+4. **Low** — no Content-Security-Policy (no `_headers` in `public/`). Fix: add `public/_headers` for Cloudflare Pages with CSP restricting `connect-src` to the three providers + jsDelivr + huggingface.co, plus `X-Content-Type-Options`, `Referrer-Policy`.
+5. **Low** — `llm.ts:83` `res.body!` non-null assertion crashes with a vague error if a provider returns no body; `llm.ts:95` silently swallows mid-stream JSON errors (provider error events in SSE would show as an empty answer). Fix: check `res.body`, surface `error` events.
+6. **Low (unverified)** — README "Live demo" is a placeholder until deploy; add the URL after deploy. Accessibility was code-checked only (labelled controls, `aria-label` on citation chips, password field); the 360px layout check and contrast/keyboard audit were **not completed** (my browser run was cut off). Recommend a 5-minute manual pass at 360px light/dark after deploy.
+
+## Not verified
+Real BYOK streaming, real PDF upload by hand (only TXT covered by e2e), 360px overflow, colour contrast numbers.

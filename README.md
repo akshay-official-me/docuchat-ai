@@ -2,7 +2,7 @@
 
 Upload a PDF, TXT or Markdown file, ask questions in plain English, and get **streamed answers with numbered citations** and the supporting passages **highlighted** in the source text. Parsing, chunking and retrieval run **in your browser** — there is no backend and no server cost.
 
-**Live demo:** _set after deploy — see the repo's About link_ · **Source:** https://github.com/akshay-official-me/docuchat-ai
+**Live demo:** https://docuchat-ai.pages.dev · **Source:** https://github.com/akshay-official-me/docuchat-ai
 
 | Light | Dark |
 |---|---|
@@ -45,9 +45,12 @@ Next.js (App Router, static export) · TypeScript · Tailwind CSS 4 · pdf.js ·
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm run lint && npm test && npm run build && npm run e2e
+npm run lint && npm test && NODE_ENV=production npm run build && npm run e2e
 ```
 Static output is written to `out/` and can be hosted anywhere (`npx wrangler pages deploy out`).
+
+## Privacy
+Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
 
 ## Honest notes
 - The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Demo answers are pre-recorded, not live model output.

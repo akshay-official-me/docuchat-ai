@@ -82,7 +82,8 @@ export async function* streamChat(cfg: LLMConfig, msgs: Msg[], signal?: AbortSig
   const r = buildRequest(cfg, msgs, true);
   const res = await fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.body), signal });
   await ensureOk(res);
-  const reader = res.body!.getReader();
+  if (!res.body) throw new Error("Provider returned an empty response");
+  const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = "";
   for (;;) {
@@ -92,7 +93,11 @@ export async function* streamChat(cfg: LLMConfig, msgs: Msg[], signal?: AbortSig
     const { events, rest } = parseSSE(buf);
     buf = rest;
     for (const e of events) {
-      try { const t = extractText(cfg.provider, JSON.parse(e)); if (t) yield t; } catch { /* partial */ }
+      let j: unknown;
+      try { j = JSON.parse(e); } catch { continue; }
+      const err = (j as { error?: { message?: string } })?.error;
+      if (err) throw new Error(err.message ?? "Provider error");
+      const t = extractText(cfg.provider, j); if (t) yield t;
     }
   }
 }
