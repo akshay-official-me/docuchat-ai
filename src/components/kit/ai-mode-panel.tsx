@@ -2,6 +2,7 @@
 import { useAISettings } from "@/lib/ai-settings";
 import { DEFAULT_MODELS, type Provider } from "@/lib/llm";
 import { cn } from "@/lib/cn";
+import { IconLock } from "./icons";
 
 const providers: { id: Provider; label: string }[] = [
   { id: "openai", label: "OpenAI" },
@@ -41,9 +42,7 @@ export function AIModePanel() {
           <label className="sr-only" htmlFor="key">API key</label>
           <input id="key" type="password" autoComplete="off" spellCheck={false} value={s.apiKey} onChange={(e) => s.setApiKey(e.target.value)}
             placeholder="Paste your API key" className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-          <p className="text-xs text-muted-foreground">
-            🔒 Your key stays in this browser tab&apos;s memory. It is never saved, logged or sent anywhere except directly to the provider you pick. Reloading clears it.
-          </p>
+          <p className="flex gap-2 text-xs text-muted-foreground"><IconLock className="mt-0.5 shrink-0" width={16} height={16} /><span>Your key stays in this browser tab&apos;s memory. It is never saved, logged or sent anywhere except directly to the provider you pick. Reloading clears it.</span></p>
         </div>
       )}
     </section>

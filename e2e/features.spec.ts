@@ -121,14 +121,14 @@ test("DOCX and CSV import", async ({ page }) => {
 });
 
 test("web page import: success, CORS failure with paste fallback", async ({ page }) => {
-  await page.route("https://ok.example/article", (r) => r.fulfill({ status: 200, contentType: "text/html", headers: { "access-control-allow-origin": "*" }, body: "<html><head><title>Rocket facts</title></head><body><nav>menu</nav><article><h1>Rocket facts</h1><p>The rocket engine burns liquid kerosene and oxygen for ten minutes.</p></article></body></html>" }));
+  await page.route("https://raw.githubusercontent.com/acme/rockets/main/article", (r) => r.fulfill({ status: 200, contentType: "text/html", headers: { "access-control-allow-origin": "*" }, body: "<html><head><title>Rocket facts</title></head><body><nav>menu</nav><article><h1>Rocket facts</h1><p>The rocket engine burns liquid kerosene and oxygen for ten minutes.</p></article></body></html>" }));
   await page.route("https://blocked.example/**", (r) => r.abort());
   await page.goto("/");
   await page.getByRole("button", { name: "Web page / paste" }).click();
   await page.getByLabel("Web page address").fill("https://blocked.example/x");
   await page.getByRole("button", { name: "Import page" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(/Paste text|paste box/);
-  await page.getByLabel("Web page address").fill("https://ok.example/article");
+  await page.getByLabel("Web page address").fill("https://raw.githubusercontent.com/acme/rockets/main/article");
   await page.getByRole("button", { name: "Import page" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText("Rocket facts", { exact: true })).toBeVisible();

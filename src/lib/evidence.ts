@@ -13,7 +13,7 @@ export type EvidenceItem = {
 };
 export const SUPPORTED_AT = 0.6, WEAK_AT = 0.3;
 
-const clean = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\[\d{1,2}\]/g, "").replace(/\s+/g, " ").trim();
+const clean = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\[\d{1,2}\]/g, "").replace(/\s+/g, " ").replace(/\s+([.,;:!?])/g, "$1").trim();
 // A citation written after the full stop ("year. [1]") belongs to the sentence before it.
 const sentenceSplit = (t: string) => t.split(/\n+/).flatMap((l) => l.replace(/([.!?])\s+(\[\d{1,2}\])/g, "$1$2").split(/(?<=[.!?](?:\[\d{1,2}\])*)\s+/)).map((s) => s.trim()).filter(Boolean);
 

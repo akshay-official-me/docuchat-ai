@@ -1,6 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import { Button, Card } from "@/components/kit/ui";
+import { IconCheck } from "@/components/kit/icons";
 
 const KEY = "docuchat-onboarding-dismissed";
 const STEPS = [
@@ -25,14 +26,14 @@ export function Onboarding({ hasSample, asked, sourceOpened, busy, onLoad, onAsk
   const dismiss = () => { mem = true; try { localStorage.setItem(KEY, "1"); } catch { /* private mode */ } listeners.forEach((l) => l()); };
   const s = STEPS[step];
   return (
-    <Card role="region" aria-label="Guided tour: 30 seconds" className="space-y-3 border-primary/40" data-testid="onboarding">
+    <Card role="region" aria-label="Guided tour: 30 seconds" className="space-y-3 border-l-4 border-l-primary" data-testid="onboarding">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">30-second tour · step {step + 1} of {STEPS.length}</p>
+        <p className="kicker !text-primary">30-second tour · step {step + 1} of {STEPS.length}</p>
         <button type="button" onClick={dismiss} className="-m-2 min-h-11 rounded px-3 text-xs text-muted-foreground underline" aria-label="Dismiss the guided tour">Dismiss</button>
       </div>
-      <h2 className="text-base font-semibold" data-testid="onboarding-title">{s.title}</h2>
+      <h2 className="text-lg font-semibold" data-testid="onboarding-title">{s.title}</h2>
       <p className="text-sm text-muted-foreground">{s.body}</p>
-      {step === 2 && sourceOpened && <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">✔ You opened a source. That is the whole tour.</p>}
+      {step === 2 && sourceOpened && <p className="flex items-center gap-1.5 text-sm font-medium text-accent"><IconCheck width={16} height={16} />You opened a source. That is the whole tour.</p>}
       <div className="flex flex-wrap gap-2">
         {step === 0 && <Button onClick={() => { onLoad(); setManual(null); }}>{s.cta}</Button>}
         {step === 1 && <Button onClick={onAsk} disabled={busy}>{s.cta}</Button>}

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/kit/ui";
 import { cn } from "@/lib/cn";
+import { IconCheck, IconClose, IconDoc, IconFolder } from "@/components/kit/icons";
 import type { StoredDoc } from "@/lib/types";
 
 type Props = {
@@ -58,8 +59,8 @@ export function Library({ docs, counts, unselected, onToggle, onSelectMany, onUp
           <div className="flex flex-wrap gap-2">
             {["", ...folders].map((f) => (
               <button key={f || "all"} type="button" aria-pressed={scope === f} onClick={() => onScope(f)}
-                className={cn("min-h-11 rounded-lg border px-3 text-xs font-medium", scope === f ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>
-                {f ? `📁 ${f}` : "All documents"}
+                className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium", scope === f ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>
+                {f ? <><IconFolder width={16} height={16} />{f}</> : "All documents"}
               </button>
             ))}
           </div>
@@ -77,18 +78,19 @@ export function Library({ docs, counts, unselected, onToggle, onSelectMany, onUp
       )}
       <ul className="space-y-1.5" aria-label="Loaded documents">
         {shown.map((d) => (
-          <li key={d.id} className="rounded-lg bg-muted px-2 py-1.5 text-sm">
+          <li key={d.id} className="rounded-lg border border-border bg-muted/60 px-2 py-1.5 text-sm">
             <div className="flex items-center gap-1">
-              <label className="-my-1 flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center" title="Include in questions">
-                <input type="checkbox" checked={!unselected.has(d.id)} onChange={() => onToggle(d.id)} aria-label={`Include ${d.name} in questions`} className="size-6 cursor-pointer accent-[var(--primary)]" />
+              <label className="relative -my-1 flex size-11 shrink-0 cursor-pointer items-center justify-center" title="Include in questions">
+                <input type="checkbox" checked={!unselected.has(d.id)} onChange={() => onToggle(d.id)} aria-label={`Include ${d.name} in questions`} className="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" />
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-md border-2 border-foreground/50 bg-card text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"><IconCheck width={16} height={16} strokeWidth={2.4} /></span>
               </label>
-              <span className="min-w-0 flex-1 truncate" title={d.name}>{d.name}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-1.5" title={d.name}><IconDoc width={16} height={16} className="shrink-0 text-primary" /><span className="truncate font-medium">{d.name}</span></span>
               <Badge className="shrink-0 bg-background">{counts[d.id] ?? 0} {counts[d.id] === 1 ? "passage" : "passages"}</Badge>
-              <button aria-label={`Remove ${d.name}`} onClick={() => onDelete(d.id)} className="inline-flex size-11 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground">✕</button>
+              <button aria-label={`Remove ${d.name}`} onClick={() => onDelete(d.id)} className="inline-flex size-11 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground"><IconClose width={16} height={16} /></button>
             </div>
             {(d.folder || d.tags.length > 0) && (
               <p className="flex flex-wrap gap-1 pb-1 pl-11 text-xs text-muted-foreground">
-                {d.folder && <span>📁 {d.folder}</span>}
+                {d.folder && <span className="inline-flex items-center gap-1"><IconFolder width={14} height={14} />{d.folder}</span>}
                 {d.tags.map((t) => <span key={t} className="rounded bg-background px-1.5">#{t}</span>)}
               </p>
             )}

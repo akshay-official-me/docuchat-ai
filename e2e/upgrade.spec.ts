@@ -23,7 +23,7 @@ test("evidence panel: supported sentences, heuristic label, expandable detail", 
   await ev.getByText("Answer evidence").click();
   await expect(ev.getByText(/Heuristic word-overlap check/)).toBeVisible();
   await expect(ev.getByText(/not a model probability/)).toBeVisible();
-  await expect(ev.getByTestId("claim-supported").first()).toContainText("✔ Supported");
+  await expect(ev.getByTestId("claim-supported").first()).toContainText("Supported");
   await expect(ev.getByText(/best match: source 1/).first()).toBeVisible();
 });
 

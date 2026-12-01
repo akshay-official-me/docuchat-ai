@@ -36,7 +36,7 @@ describe("answer evidence (heuristic overlap)", () => {
   });
   it("ignores fragments, strips bold and citation markers, and returns nothing for empty input", () => {
     expect(claimsOf("Yes. **Doc**: ok [1]")).toEqual([]);
-    expect(claimsOf("**Vacation** days are 25 per year [2].")[0]).toEqual({ text: "Vacation days are 25 per year .", cites: [2] });
+    expect(claimsOf("**Vacation** days are 25 per year [2].")[0]).toEqual({ text: "Vacation days are 25 per year.", cites: [2] });
     expect(checkEvidence("", src(TEXT))).toEqual([]);
     expect(checkEvidence("Employees receive 25 vacation days every year.", [])[0].status).toBe("unsupported");
   });

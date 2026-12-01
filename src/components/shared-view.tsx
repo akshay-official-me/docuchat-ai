@@ -14,7 +14,7 @@ export function SharedView({ chat, onExit }: { chat: SharedChat; onExit: () => v
       <h1 className="text-2xl font-bold tracking-tight">{chat.title}</h1>
       {chat.turns.map((t, i) => (
         <article key={i} className="space-y-3" aria-label="Question and answer">
-          <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-4 py-2 text-sm text-primary-foreground">{t.q}</p>
+          <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-sm text-primary-foreground">{t.q}</p>
           <Card className="space-y-3">
             <Answer text={t.a} />
             {t.confidence && <p className="text-xs text-muted-foreground">Retrieval confidence: {t.confidence}</p>}

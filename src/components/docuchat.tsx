@@ -22,13 +22,14 @@ import { chatToMarkdown, decodeShare, shareHash, type Backup, type SharedChat } 
 import * as db from "@/lib/db";
 import type { Confidence, Page, StoredDoc, Summary, Turn } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { HeroArt, IconCheck, IconKeys, IconRefresh, IconStop, IconUpload, IconSpark } from "@/components/kit/icons";
 
 let uid = 0;
 const nextId = () => ++uid;
 const newDocId = () => `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const LEVEL: Record<Confidence["level"], string> = {
-  high: "text-emerald-800 dark:text-emerald-300", medium: "text-amber-800 dark:text-amber-300", low: "text-red-700 dark:text-red-300", none: "text-red-700 dark:text-red-300",
+  high: "text-accent", medium: "text-warn", low: "text-danger", none: "text-danger",
 };
 type ModalState = null | { k: "summary"; id: string } | { k: "source"; docId: string; page?: number; passage: string; context: string } | { k: "help" } | { k: "share" } | { k: "import" };
 
@@ -298,20 +299,20 @@ export function DocuChat() {
 
   return (
     <div className="grid min-w-0 gap-6 [overflow-wrap:anywhere] lg:grid-cols-[340px_1fr] print:block">
-      <aside className="min-w-0 space-y-4 print:hidden">
+      <aside id="library" className="order-2 min-w-0 space-y-4 print:hidden lg:order-1">
         <AIModePanel />
         <Card className="space-y-3 p-4">
-          <h2 className="text-sm font-semibold">Library</h2>
+          <h2 className="text-lg font-semibold">Library</h2>
           <label
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); void onFiles(e.dataTransfer.files); }}
             className={cn("flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-5 text-center text-sm focus-within:outline-2", drag ? "border-primary bg-primary/5" : "border-border hover:bg-muted")}>
-            <span className="font-medium">Drop files or click to upload</span>
+            <IconUpload className="text-primary" /><span className="font-medium">Drop files or click to upload</span>
             <span className="text-xs text-muted-foreground">PDF, DOCX, CSV, TXT or MD · up to 15 MB · parsed locally</span>
             <input data-testid="file-input" type="file" accept={ACCEPT} multiple className="sr-only" onChange={(e) => e.target.files && void onFiles(e.target.files)} />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={loadSample} disabled={hasSample}>Load sample</Button>
+            <Button onClick={loadSample} disabled={hasSample}>Load sample</Button>
             <Button variant="outline" onClick={() => setModal({ k: "import" })}>Web page / paste</Button>
           </div>
           {busyDocs && <p role="status" className="text-xs text-muted-foreground">Reading files…</p>}
@@ -319,8 +320,8 @@ export function DocuChat() {
           {ready && docs.length > 0 && <p className="text-xs text-muted-foreground">Saved in this browser (IndexedDB). Nothing is uploaded.</p>}
           <Library docs={docs} counts={counts} unselected={unselected} scope={scopeFolder} onScope={setScope} onToggle={toggle} onSelectMany={selectMany}
             onUpdate={(id, p) => updateDoc(id, p)} onDelete={removeDoc} onSummary={(id) => setModal({ k: "summary", id })} />
-          <label className="-mx-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-md px-2 py-2.5 text-xs text-muted-foreground">
-            <input type="checkbox" checked={useEmb} onChange={(e) => setUseEmb(e.target.checked)} className="size-6 shrink-0 cursor-pointer accent-[var(--primary)]" />
+          <label className="-mx-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-xs text-muted-foreground">
+            <span className="relative flex size-11 shrink-0 items-center justify-center"><input type="checkbox" checked={useEmb} onChange={(e) => setUseEmb(e.target.checked)} className="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" /><span aria-hidden className="flex size-6 items-center justify-center rounded-md border-2 border-foreground/50 bg-card text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"><IconCheck width={16} height={16} strokeWidth={2.4} /></span></span>
             <span>Semantic search: embed passages in your browser (downloads a ~23 MB open model once). Off = keyword search.</span>
           </label>
           {embStatus && chunks.length > 0 && <p role="status" className="text-xs text-muted-foreground">{embStatus}</p>}
@@ -333,7 +334,7 @@ export function DocuChat() {
         </Card>
       </aside>
 
-      <section aria-label="Chat" className="flex min-h-[28rem] min-w-0 flex-col">
+      <section aria-label="Chat" className="order-1 flex min-h-[20rem] min-w-0 flex-col lg:order-2 lg:min-h-[28rem]">
         <h1 className="sr-only">AI knowledge assistant: chat with your documents</h1>
         <div role="toolbar" aria-label="Chat tools" className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
           {docs.length > 1 && <Button variant={cmp.on ? "primary" : "outline"} className={tb} aria-pressed={cmp.on} onClick={() => setCmp((c) => ({ on: !c.on, a: c.a || docs[0].id, b: c.b || docs[1].id }))}>Compare two documents</Button>}
@@ -344,7 +345,7 @@ export function DocuChat() {
             <Button variant="outline" className={tb} onClick={() => { if (streaming) stop(); setTurns([]); void db.saveChat([]); }}>Clear chat</Button>
           </>}
           {turns.length === 0 && <Button variant="outline" className={tb} onClick={() => setModal({ k: "share" })}>Import / backup</Button>}
-          <Button variant="ghost" className={tb} onClick={() => setModal({ k: "help" })} aria-label="Keyboard shortcuts">⌨ Shortcuts <kbd className="rounded border border-border px-1 font-mono text-xs">?</kbd></Button>
+          <Button variant="ghost" className={tb} onClick={() => setModal({ k: "help" })} aria-label="Keyboard shortcuts"><IconKeys />Shortcuts <kbd className="rounded border border-border px-1 font-mono text-xs">?</kbd></Button>
         </div>
         {cmp.on && docs.length > 1 && (
           <div className="mb-4 grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 print:hidden">
@@ -364,9 +365,19 @@ export function DocuChat() {
           {ready && <Onboarding hasSample={hasSample} asked={turns.length > 0} sourceOpened={turns.some((t) => t.active !== undefined)} busy={streaming}
             onLoad={() => void loadSample()} onAsk={async () => { const p = await loadSample(); void ask(SUGGESTED[0], { pool: p, sample: true }); }} />}
           {!turns.length && (
-            <Card className="space-y-3">
-              <p className="text-2xl font-bold tracking-tight" aria-hidden="true">Chat with your documents</p>
+            <Card className="space-y-4 overflow-hidden">
+              <div className="grid items-center gap-5 sm:grid-cols-[1fr_15rem]">
+                <div className="space-y-3">
+                  <p className="kicker">Private by design · sample handbook included</p>
+                  <p className="serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl" aria-hidden="true">Chat with your documents<span className="text-primary">.</span> See the sentence behind every answer.</p>
+                </div>
+                <HeroArt className="mx-auto w-full max-w-60" />
+              </div>
               <p className="text-muted-foreground">Build a private library of PDFs, Word files, CSVs, web pages and notes, then ask questions across any selection. Answers stream with numbered citations, a confidence indicator and the supporting passage highlighted. Everything runs in your browser.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={async () => { const p = await loadSample(); void ask(SUGGESTED[0], { pool: p, sample: true }); }}><IconSpark />Load the sample and ask a question</Button>
+                <a href="#library" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium underline underline-offset-4 lg:hidden">Or upload your own ↓</a>
+              </div>
               <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
                 <li>Load the sample document (or upload your own).</li>
                 <li>Ask a question — try one below.</li>
@@ -390,11 +401,11 @@ export function DocuChat() {
                 </form>
               ) : (
                 <div className="flex flex-col items-end">
-                  <p className="w-fit max-w-[85%] rounded-2xl bg-primary px-4 py-2 text-sm text-primary-foreground">{t.q}</p>
+                  <p className="serif w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-base text-primary-foreground">{t.q}</p>
                   {!streaming && <button type="button" onClick={() => setEditing({ id: t.id, text: t.q })} aria-label={`Edit and resend: ${t.q}`} title="Edit and resend (replaces this and later answers)" className="min-h-11 rounded px-2 text-xs text-muted-foreground underline print:hidden">Edit &amp; resend</button>}
                 </div>
               )}
-              <Card className="space-y-3">
+              <Card className="space-y-3 border-l-4 border-l-primary">
                 {t.compare && <p className="text-xs font-medium text-muted-foreground">Comparing “{t.compare.a}” with “{t.compare.b}”</p>}
                 {t.a ? <Answer text={t.a} onCite={(n) => { patch(t.id, { active: n }); document.getElementById(`src-${t.id}-${n}`)?.scrollIntoView?.({ block: "nearest" }); }} /> : t.state === "streaming" ? <p className="text-sm text-muted-foreground">Searching passages…</p> : null}
                 {t.state === "streaming" && t.a && <span className="inline-block h-4 w-1 animate-pulse bg-foreground align-middle" aria-hidden />}
@@ -402,7 +413,7 @@ export function DocuChat() {
                 {t.notFound && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground"><strong>Not found in the selected documents.</strong> No answer was generated, so nothing is made up.</p>}
                 {t.confidence && !t.notFound && t.state !== "streaming" && (
                   <p className="text-xs text-muted-foreground" data-testid="confidence">
-                    Retrieval confidence: <strong className={LEVEL[t.confidence.level]}>{t.confidence.level === "high" ? "▲ High" : t.confidence.level === "medium" ? "● Medium" : "▼ Low"}</strong> ({Math.round(t.confidence.coverage * 100)}% of your question’s terms found in the top passages{t.confidence.level === "low" ? " — check the sources" : ""})
+                    Retrieval confidence: <strong className={LEVEL[t.confidence.level]}>{t.confidence.level === "high" ? "High" : t.confidence.level === "medium" ? "Medium" : "Low"}</strong> ({Math.round(t.confidence.coverage * 100)}% of your question’s terms found in the top passages{t.confidence.level === "low" ? " — check the sources" : ""})
                   </p>
                 )}
                 {t.note && <p role={t.state === "error" ? "alert" : undefined} className={cn("text-xs", t.state === "error" ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>{t.note}</p>}
@@ -430,7 +441,7 @@ export function DocuChat() {
                 )}
                 {t.state !== "streaming" && ti === turns.length - 1 && (
                   <div className="flex flex-wrap items-center gap-2 print:hidden">
-                    <Button variant="outline" className={tb} onClick={() => regenerate(t)}>↻ Regenerate</Button>
+                    <Button variant="outline" className={tb} onClick={() => regenerate(t)}><IconRefresh />Regenerate</Button>
                   </div>
                 )}
                 {t.state !== "streaming" && ti === turns.length - 1 && t.followUps && t.followUps.length > 0 && (
@@ -444,11 +455,11 @@ export function DocuChat() {
           ))}
           <div ref={endRef} />
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="sticky bottom-0 mt-6 flex gap-2 bg-background pb-2 pt-2 print:hidden">
+        <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="sticky bottom-0 z-10 mt-6 flex gap-2 border-t border-border bg-background pb-2 pt-3 print:hidden">
           <label htmlFor="q" className="sr-only">Ask a question about your documents</label>
           <input id="q" ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={docs.length ? (comparing ? "Ask something to compare…" : scopeFolder ? `Ask about folder “${scopeFolder}”…  ( / )` : "Ask about your documents…  ( / )") : "Load a document, then ask…"} aria-keyshortcuts="/"
             className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 py-2.5 text-sm" />
-          {streaming ? <Button type="button" variant="outline" onClick={stop}>■ Stop</Button> : <Button type="submit" disabled={!q.trim()}>Ask</Button>}
+          {streaming ? <Button type="button" variant="outline" onClick={stop}><IconStop width={14} height={14} />Stop</Button> : <Button type="submit" disabled={!q.trim()}>Ask</Button>}
         </form>
         <p role="status" className="sr-only">{toast}</p>
         {toast && <p aria-hidden className="fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-foreground px-3 py-2 text-xs text-background print:hidden">{toast}</p>}

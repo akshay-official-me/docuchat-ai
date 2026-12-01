@@ -126,7 +126,7 @@ export function ImportDialog({ onAdd, onClose }: { onAdd: (name: string, pages: 
         finally { setBusy(false); }
       }}>
         <label htmlFor="imp-url" className="block text-sm font-medium">Web page address</label>
-        <input id="imp-url" type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/article" className={field} />
+        <input id="imp-url" type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://en.wikipedia.org/wiki/Remote_work" className={field} />
         <p className="text-xs text-muted-foreground">Fetched directly by your browser (no proxy). Only sites that allow it can be read.</p>
         <Button type="submit" disabled={!url.trim() || busy}>{busy ? "Fetching…" : "Import page"}</Button>
       </form>
