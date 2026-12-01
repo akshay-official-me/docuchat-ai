@@ -1,3 +1,41 @@
+# QA — docuchat-ai redesign re-review (682fc35 + docs 922b385, live https://docuchat-ai.pages.dev) — QA Engineer 2, 1 Dec 2026
+
+**Verdict: PASS.** Design review PASS; all earlier design findings fixed; functional regression clean; no blockers. Earlier report kept below.
+
+## Earlier design findings: re-checked live
+| Earlier finding | Now |
+|---|---|
+| Stock grey/indigo look | FIXED: "Reading Room" identity, burgundy ink on warm paper, serif answers + sans UI + mono labels, designed dark theme (rose on near-black), logo mark |
+| Emoji icons | FIXED: custom SVG icons (theme, keyboard, upload, check, document); no emoji/dingbat characters in page text |
+| Oversized citation chips | FIXED: small inline numbered chips inside the sentence; 0 interactive targets under 44px (label-aware measure) |
+| 360px library above answer | FIXED: at 360 the answer sits at y=934, Library at y=2174; scrollWidth = 360 in light and dark |
+| 24px checkboxes | FIXED: no target under 44px (hit area enlarged via label) |
+| Stray space before full stop | FIXED: none in rendered answer text |
+| `connect-src https:` too wide | FIXED, live header: `connect-src 'self' api.openai.com api.anthropic.com generativelanguage.googleapis.com cdn.jsdelivr.net huggingface.co *.hf.co raw.githubusercontent.com en.wikipedia.org` |
+| Lighthouse | Mobile 98 and 97 (two runs), A11y/BP/SEO 100; LCP 0.9 s, TBT 170-180 ms (developer reported 94; better here) |
+
+## Functional regression (live, real Chromium)
+- Repo e2e vs live: **34/34 pass** (chromium). axe 0 violations light/dark x 1280/360.
+- Sample question: cited answer in 75 ms; evidence panel 2/2 Supported; source viewer highlights passages.
+- **Semantic model download under the new CSP: works.** Real run, no stubs: model fetched from cdn.jsdelivr.net, huggingface.co and us.aws.cdn.hf.co; "Semantic search ready … saved for next time" in 4 s; 0 CSP violations, 0 failed requests.
+- Delete then immediate reload: doc stays deleted.
+- URL import: raw.githubusercontent.com (46 passages) and en.wikipedia.org/wiki/Invoice (39 passages) import; evil.example.com blocked with a clear paste-instead message; `javascript:` rejected ("Only https links can be imported").
+- XSS: `<script>`/`<img onerror>` in document text, filename and question render as text, no execution.
+- Headers still present: CSP, nosniff, no-referrer, XFO DENY.
+
+## Design review: no generic AI look: **PASS**
+Fresh screenshots: `docs/design-review/v2-view{1-landing,2-answer,3-evidence}-{1280,360}-{light,dark}.png` (earlier FAIL-era shots moved to `docs/design-review/old/`).
+- Identity: distinct editorial "reading room" character, not a stock Tailwind/shadcn skin.
+- Type: serif for answers and headings, sans for UI, mono caps for labels; clear hierarchy.
+- Evidence panel: per-sentence SVG status icons, "Supported" label plus overlap %, matched snippet with an accent rule; colour is never the only signal.
+- Dark theme designed, not inverted; answer-first mobile layout; honest, specific copy.
+- Nits (non-blocking): library document name truncates ("Example-…") at 1280; "Load sample" looks disabled once the sample is loaded (label it "Sample loaded"); Wikipedia pages containing `<base>` print a harmless CSP console message (base-uri 'self'), consider stripping `<base>` before parsing.
+
+## Not verified
+Real BYOK streaming; Safari/WebKit and Firefox on the redesign; PDF/DOCX XSS payloads; reduced-motion behaviour; first-run model download on a slow or offline network.
+
+---
+
 # QA — docuchat-ai (commit aa23c3b, live https://docuchat-ai.pages.dev) — QA Engineer 2, 1 Dec 2026
 
 **Verdict: FAIL — design review only. Functional + security: PASS.** Design FAIL blocks shipping (DESIGN-BAR.md).
