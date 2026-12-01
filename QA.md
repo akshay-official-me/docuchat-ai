@@ -43,3 +43,19 @@ Method: real browser on the live site + headless Chromium at 360px (light and da
 | Console errors | PASS (only an onnxruntime "dtype not specified" warning) |
 Minor: "1 passages" should be "1 passage"; some small tap targets at 360px (remove-doc and "show source" buttons are 20px high).
 Untested: BYOK path with a live key (no key available); scanned/image-only or very large PDFs; Safari/Firefox; screen reader pass.
+
+## Re-QA live 2026-12-01 (main 7a9f762) — PASS
+360px, light and dark, headless Chromium on https://docuchat-ai.pages.dev: no horizontal scroll (scrollWidth 360) empty, after sample chat, and after uploaded-TXT chat. "1 passage" singular shown. Remove-doc and "Show source" buttons are 32x32. Sample demo flow (cited answer, source buttons) and upload flow (passages) work; 0 page errors. Non-blocking: a 13x13 checkbox remains below 32px (wrap it in a label with padding). BYOK with a live key still untested.
+
+## Live re-test 2026-12-01 (redeployed build): PASS
+- 360px with PDF + sample doc + chat loaded: no horizontal scroll (scrollWidth 360), light and dark. Previous FAIL fixed.
+- Plural fixed ("1 passage"). Contrast AA 4.5:1: 0 failures, light and dark.
+- Remaining nit: semantic-search checkbox is 13x13px (native); remove/show-source buttons now fine.
+- Untested: BYOK with a live key (no key), other browsers, screen reader.
+
+## Final live QA 2026-12-01 (main 70e0e21): PASS
+Lighthouse mobile (independent, once): Perf 95 / A11y 100 / BP 100 / SEO 100.
+Live e2e vs https://docuchat-ai.pages.dev: 4/4 pass (demo cited answer, upload+ask, theme/BYOK note, 360px no overflow + checkbox 24px / label 44px).
+axe wcag2a/aa/21aa: 0 violations (contrast AA 0) light+dark, 360+1280 on landing.
+Method: independent run on the LIVE URL, headless Chromium, 1 Dec 2026. Meta: title, description, og:image (https abs), twitter tags present; og.png 200 image/png 1200x630; robots.txt present. Secrets: git grep + live JS bundles: none. README has pitch, screenshot, features, stack, how-it-works, live link, honest limits; BYOK still marked untested with a live key. Untested: BYOK with a real key, WebKit/Safari, screen reader.
+Non-blocking fix: after the first question the landing <h1> is removed, so axe best-practice "page-has-heading-one" (moderate) fires in the chat state, all 4 viewport/theme combos. Fix: keep an h1 (e.g. sr-only) while chatting.
