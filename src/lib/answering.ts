@@ -60,7 +60,9 @@ export function heuristicFollowUps(docs: StoredDoc[], hits: Scored[], asked: str
   const src = used.length ? used : docs;
   const heads = new Set(hits.map((h) => h.chunk.text.split("\n")[0].toLowerCase()));
   const all = src.flatMap((d) => (d.summary?.faq ?? extractiveFaq(d.pages.map((p) => p.text).join("\n\n"))).map((f) => f.q));
-  const fresh = all.filter((q) => !askedKey.has(q.toLowerCase().replace(/[^a-z0-9]/g, "")));
-  const near = (q: string) => (heads.size && [...heads].some((h) => h && q.toLowerCase().includes(h.slice(0, 20))) ? 0 : 1);
-  return [...new Set(fresh)].sort((x, y) => near(x) - near(y)).slice(0, n);
+  const fresh = [...new Set(all.filter((q) => !askedKey.has(q.toLowerCase().replace(/[^a-z0-9]/g, ""))))];
+  // Prefer sections the answer did not already draw on.
+  const covered = (q: string) => [...heads].some((h) => h.length > 2 && q.toLowerCase().includes(h));
+  const other = fresh.filter((q) => !covered(q));
+  return [...other, ...fresh.filter(covered)].slice(0, n);
 }

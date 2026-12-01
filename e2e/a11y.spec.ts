@@ -13,6 +13,7 @@ for (const theme of ["light", "dark"] as const) for (const width of [360, 1280])
     await page.goto("/");
     if (theme === "dark") await page.evaluate(() => document.documentElement.classList.add("dark"));
     const scan = async (label: string) => {
+      await page.waitForTimeout(400); // let colour transitions settle so contrast is measured on final colours
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(r.violations.map((v) => `${label}: ${v.id} ${v.nodes.map((n) => n.target).join("|")}`)).toEqual([]);
     };

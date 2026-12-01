@@ -1,27 +1,39 @@
 # DocuChat AI — chat with your documents
 
-Upload a PDF, TXT or Markdown file, ask questions in plain English, and get **streamed answers with numbered citations** and the supporting passages **highlighted** in the source text. Parsing, chunking and retrieval run **in your browser** — there is no backend and no server cost.
+Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask questions in plain English, and get **streamed answers with numbered citations** and the supporting passages **highlighted** in the source text. Parsing, chunking and retrieval run **in your browser** — there is no backend and no server cost.
 
 **Live demo:** https://docuchat-ai.pages.dev · **Source:** https://github.com/akshay-official-me/docuchat-ai
 
 **Lighthouse (mobile, live build, 1 Dec 2026):** Performance 94–97 (3 runs) · Accessibility 100 · Best Practices 96–100 · SEO 100.
 
-| Light | Dark |
+| Light — cited answer, confidence, follow-ups | Dark — compare two documents |
 |---|---|
 | ![DocuChat light](docs/screenshot-light.png) | ![DocuChat dark](docs/screenshot-dark.png) |
+
+![Summary, key points and auto-FAQ](docs/screenshot-summary.png)
 
 ## The problem
 Long documents (policies, contracts, manuals) are slow to search and hard to trust when an AI summarises them. DocuChat answers only from the text you give it, shows exactly where each claim comes from, and says so when the document doesn't contain the answer.
 
 ## Features
-- **Upload PDF / TXT / MD** (drag & drop, multiple files, up to 15 MB each); PDFs parsed locally with pdf.js, page numbers kept as citations.
-- **Hybrid retrieval in the browser:** heading-aware chunking → BM25 keyword search fused (reciprocal-rank fusion) with semantic search from local embeddings (`all-MiniLM-L6-v2` via transformers.js, ~23 MB downloaded once from a CDN and cached). Falls back to BM25 automatically if the model can't load.
-- **Streaming answers with citations** `[1] [2]`; click a number to jump to the source, where the evidence sentences are highlighted.
-- **Two AI modes**
-  - **Demo mode** — no key, no cost: loads a sample handbook and replays *pre-recorded* answers (clearly labelled). Uploaded documents in demo mode return the most relevant passages only, not generated answers.
-  - **Use your own key** — OpenAI, Anthropic or Gemini. The key lives only in this tab's memory, is never stored or logged, and is sent only to the provider you choose.
-- Prompt-injection aware: document text is passed as untrusted data and the model is told to ignore instructions inside it. Answers render through a tiny safe renderer (no HTML injection).
-- Responsive, light/dark, keyboard accessible (skip link, labelled controls, focus rings, reduced-motion).
+**Library**
+- **Multi-document library saved in your browser** (IndexedDB): rename, delete, folders and tags, filter by name/folder/tag, and **ask across only the documents you tick**.
+- **Imports, all parsed client-side:** PDF (pdf.js, page numbers kept), **DOCX** (tiny built-in ZIP reader, no dependency), **CSV** (each row becomes a searchable line), TXT/MD, **web pages by URL** (fetched by your browser where the site allows CORS; otherwise a clear message and a **paste-text** fallback) and pasted text. Up to 15 MB per file.
+- **Per-document Summary, key points and auto-FAQ.** With your own key the model writes them; in demo mode they are *extractive* (highest-scoring sentences, one point per section) and labelled as such. FAQ items can be sent straight to the chat.
+
+**Chat**
+- **Chat history saved locally** and restored on reload; **export as Markdown**, **print / save as PDF** (print stylesheet), and **share**: a read-only link (the conversation is compressed into the URL hash, no backend) or a self-contained JSON backup you can import elsewhere.
+- **Streaming answers with citations** `[1] [2]`; click a number to jump to the source, with the evidence highlighted. **Stop**, **Regenerate** and **Edit & resend** a question.
+- **Source passage viewer**: open the cited passage in its document, with PDF page navigation and the evidence highlighted.
+- **Retrieval-confidence indicator** (share of your question's terms found in the top passages) and an explicit **"Not found in the selected documents"** instead of a guess when retrieval is weak — in demo mode no answer is made up.
+- **Suggested follow-up questions** after each answer (AI-suggested with a key; from the document outline in demo mode).
+- **Compare two documents**: retrieves from each separately and answers side by side (AI-written with a key; quoted sentences plus shared terms in demo mode).
+- **Keyboard shortcuts**: `/` focus the question box, `Ctrl/⌘+Enter` send, `?` help.
+
+**Under the hood**
+- **Hybrid retrieval in the browser:** heading-aware chunking → BM25 fused (reciprocal-rank fusion) with optional local embeddings (`all-MiniLM-L6-v2` via transformers.js, loaded from jsDelivr on first use; falls back to BM25).
+- **Two AI modes.** *Demo mode* (no key, no cost): sample handbook with *pre-recorded* answers (labelled); on your own documents it returns **extractive** answers — sentences quoted from the document with citations, never generated text. *Use your own key* — OpenAI, Anthropic or Gemini; the key lives only in this tab's memory and goes only to the provider you pick.
+- Prompt-injection aware (document text is untrusted data; safe answer renderer, no HTML injection). Responsive, light/dark, keyboard accessible, 44 px touch targets, axe-clean.
 
 ## How it works
 Files are parsed and split into heading-aware passages in your browser. A question is matched against them with keyword (BM25) and optional local semantic search, the top passages are sent to the answer step (recorded demo answers, or your own provider key), and the reply streams back with numbered citations that jump to highlighted source text.
@@ -29,7 +41,8 @@ Files are parsed and split into heading-aware passages in your browser. A questi
 ## Architecture
 ```mermaid
 flowchart LR
-  U[User] -->|upload| P[Parse: pdf.js / text]
+  U[User] -->|upload| P
+  P --> S[(IndexedDB library + chat)][Parse: pdf.js / DOCX / CSV / text / URL]
   P --> C[Heading-aware chunker]
   C --> B[BM25 index]
   C --> E[Local embeddings\ntransformers.js]
@@ -44,7 +57,7 @@ flowchart LR
 ```
 
 ## Tech stack
-Next.js (App Router, static export) · TypeScript · Tailwind CSS 4 · pdf.js · transformers.js · Vitest · Playwright (Chromium + Firefox) · GitHub Actions · Cloudflare Pages.
+Next.js (App Router, static export) · TypeScript · Tailwind CSS 4 · pdf.js · transformers.js · Vitest (unit, fake-indexeddb) · Playwright (Chromium + Firefox e2e) · axe-core · GitHub Actions · Cloudflare Pages.
 
 ## Run locally
 ```bash
@@ -55,11 +68,14 @@ npm run lint && npm test && NODE_ENV=production npm run build && npm run e2e
 Static output is written to `out/` and can be hosted anywhere (`npx wrangler pages deploy out`).
 
 ## Privacy
-Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
+Your documents and chat are stored only in this browser (IndexedDB); "Delete all saved data" wipes them. Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
 
 ## Honest notes
 - **BYOK path untested with a live key.** The own-key mode is covered by mocked-provider tests only; it has not been run against a real provider key.
-- The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Demo answers are pre-recorded, not live model output.
+- Share links carry the Q&A text and cited snippets (not whole documents) in the URL; anyone with the link can read it, and very long chats exceed link limits (use the JSON export). URL import only works for sites that allow cross-origin reads; there is deliberately no third-party proxy.
+- Demo-mode confidence and "not found" are lexical heuristics (question terms found in the top passages), not a calibrated probability; follow-ups, summaries and comparisons in demo mode are extractive and labelled.
+- axe-core runs in Chromium only (it crashes headless Firefox on the build host); WebKit untested.
+- The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Recorded demo answers are not live model output.
 - Tested in Chromium and Firefox; Safari/WebKit was not tested (browser could not run on the build host).
 - Scanned (image-only) PDFs are not supported — there is no OCR.
 - Calls to OpenAI/Anthropic/Gemini go straight from your browser; usage is billed to your own key. Anthropic requests use its browser-access header.

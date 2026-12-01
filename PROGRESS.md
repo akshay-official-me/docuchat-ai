@@ -1,7 +1,7 @@
 # docuchat-ai PROGRESS
-Done: app complete (upload PDF/TXT/MD, heading-aware chunking, BM25 + local embeddings via CDN transformers.js w/ fallback, streaming BYOK chat for OpenAI/Anthropic/Gemini, demo mode w/ recorded answers, citations + highlights), 15 unit tests, 3 Playwright tests, README, MIT, screenshots.
-Next: QA re-run of live site. QA PASS (QA.md). Build: clean .next, NODE_ENV=production npm run build (dev env breaks /_global-error prerender).
-Decisions: embeddings loaded from jsDelivr at runtime (keeps bundle small; BM25 fallback); key in memory only; recorded demo answers anchored by phrases found in sample doc.
-Env: NODE_ENV=production is set in shell -> `export NODE_ENV=development; npm i --include=dev`.
-Live QA fixes (1 Dec): 360px overflow (min-w-0, overflow-wrap), singular passage, 32px tap targets; e2e overflow test added. Playwright reuses a stale :4173 server: pkill -f 'serve out' before e2e after rebuilding.
-Polish (1 Dec): semantic checkbox 24px with 44px label hit area (e2e asserts); SEO/OG/icon/robots/sitemap; Chromium+Firefox e2e (WebKit not possible on host); e2e port 4273. Live Lighthouse mobile 94-97/100/96-100/100.
+Done (v1): upload PDF/TXT/MD, heading-aware chunking, BM25 + local embeddings (CDN transformers.js, BM25 fallback), streaming BYOK chat (OpenAI/Anthropic/Gemini), demo mode, citations + highlights, README, MIT, QA PASS.
+Done (batch 1, 1 Dec): IndexedDB library (rename/delete/folders/tags/filter/select), saved chat + Markdown export + print CSS, summary/key points/auto-FAQ, follow-ups, confidence + not-found, Stop/Regenerate/Edit&resend, source viewer w/ PDF pages, URL/paste/DOCX/CSV import, compare 2 docs, shortcuts (/, Ctrl+Enter, ?), share link (#s= gzip+base64url) + JSON backup/import.
+Layout: src/lib = db, zip, docx, csv, url-import, summary, answering, share, types (all unit-tested in tests/features.test.ts); src/components = docuchat (state), library, dialogs, modal, shared-view. e2e: smoke, features, a11y (axe, chromium only).
+Next: nothing planned. Possible: persist embeddings, OCR, per-folder chats.
+Decisions: no new runtime deps (own ZIP reader via DecompressionStream, own CSV parser); demo mode never generates text (extractive/recorded only); chat is one history for the library (not per folder); link share carries Q&A+snippets only.
+Env: NODE_ENV=production is set in shell -> `export NODE_ENV=development; npm i --include=dev`. Build: rm -rf .next out; NODE_ENV=production npm run build. e2e port 4273: kill old server with `pgrep -f "[s]erve out -l 4273" | xargs kill` (never pkill -f 'serve out' in-shell). WebKit not runnable; axe crashes headless Firefox.
