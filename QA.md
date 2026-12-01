@@ -74,3 +74,9 @@ Defects:
 5. [Info] URL with embedded credentials (https://user:pw@host) is passed to fetch; it fails with the CORS message. Fix: reject with a clear message.
 Also seen once, not reproducible (18 loads): React hydration error #418 during the tampered-backup run.
 Untested: BYOK with a live key, WebKit/Safari, axe in Firefox (crashes on this host), screen reader.
+
+## Polish re-check on live 2026-12-01: PASS (ec694ff)
+- Headers: CSP, X-Frame-Options DENY, nosniff, referrer no-referrer present. No CSP violations in console; sample doc + recorded question works.
+- Citation chips are 44x44 at 360px (PASS). Header-only CSV: "no data rows - nothing was imported"; binary .csv: "looks binary, not a text CSV" (PASS); empty CSV: "No rows found" (PASS).
+- Remaining <44px at 360px: dark-mode toggle 43x44 (1px short, trivial) and the 24x24 semantic-search checkbox (label hit area was accepted earlier).
+- React #418 (hydration mismatch, harmless): reproduced on ALL THREE sites, not only flowpilot, in Chromium and Firefox at ~1 in 15 loads (flow 1/15 Chromium, ib 1/15 + dc 1/15 Firefox; 1 more flow hit in 60 Chromium). Served HTML is byte-identical across 8 fetches, so the mismatch is client-side first-render (shared template pattern, e.g. Date.now/localStorage/theme state read during first render; flowpilot use-board.ts:12 useState(() => Date.now()) is one candidate, unconfirmed). React recovers by client-rendering: after a hit, sample inbox loaded and theme toggle worked. No user-visible impact seen. Fix (non-blocking): initialise time/localStorage/theme state to a fixed value and set it in useEffect. Unverified: exact source line.
