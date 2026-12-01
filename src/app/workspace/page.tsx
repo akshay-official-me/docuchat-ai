@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { IconCheck } from "@/components/kit/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge, Button, Card } from "@/components/kit/ui";
@@ -26,7 +27,7 @@ function Wizard() {
     update((x) => ({ ...x, onboarded: true }));
     logActivity("finished setup of", name, "settings");
     toast("Workspace ready.");
-    if (seedQ && pick.includes(SAMPLES[0].name)) for (const q of SUGGESTED.slice(0, 2)) await w.ask(q);
+    if (seedQ && pick.includes(SAMPLES[0].name)) { await new Promise((r) => setTimeout(r, 200)); for (const q of SUGGESTED.slice(0, 2)) await w.askLatest(q); }
     setBusy(false);
   };
   return (
@@ -35,8 +36,8 @@ function Wizard() {
       <div><label htmlFor="wn" className="block text-xs font-medium text-muted-foreground">Workspace name</label><input id="wn" className={field} value={name} onChange={(e) => setName(e.target.value)} /></div>
       <fieldset><legend className="text-xs font-medium text-muted-foreground">Sample documents (fictional)</legend>
         <ul className="mt-1 space-y-1">{SAMPLES.map((s) => (
-          <li key={s.name}><label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 text-sm"><input type="checkbox" className="size-5" checked={pick.includes(s.name)} onChange={(e) => setPick((p) => (e.target.checked ? [...p, s.name] : p.filter((n) => n !== s.name)))} /><span className="flex-1">{s.name}</span><Badge>{s.folder}</Badge></label></li>))}</ul></fieldset>
-      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="size-5" checked={seedQ} onChange={(e) => setSeedQ(e.target.checked)} />Ask two example questions so History is not empty</label>
+          <li key={s.name}><label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 text-sm"><span className="relative flex size-6 shrink-0 items-center justify-center"><input type="checkbox" checked={pick.includes(s.name)} onChange={(e) => setPick((p) => (e.target.checked ? [...p, s.name] : p.filter((n) => n !== s.name)))} className="peer absolute -inset-2.5 m-0 size-11 cursor-pointer opacity-0" /><span aria-hidden className="flex size-6 items-center justify-center rounded-md border-2 border-foreground/50 bg-card text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"><IconCheck width={16} height={16} strokeWidth={2.4} /></span></span><span className="flex-1">{s.name}</span><Badge>{s.folder}</Badge></label></li>))}</ul></fieldset>
+      <label className="flex min-h-11 items-center gap-3 text-sm"><span className="relative flex size-6 shrink-0 items-center justify-center"><input type="checkbox" checked={seedQ} onChange={(e) => setSeedQ(e.target.checked)} className="peer absolute -inset-2.5 m-0 size-11 cursor-pointer opacity-0" /><span aria-hidden className="flex size-6 items-center justify-center rounded-md border-2 border-foreground/50 bg-card text-transparent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"><IconCheck width={16} height={16} strokeWidth={2.4} /></span></span>Ask two example questions so History is not empty</label>
       <p className="text-xs text-muted-foreground">AI mode starts in <strong>demo</strong>: answers are recorded for the handbook and no text is generated. Add your own model key later in Settings.</p>
       <div className="flex gap-2"><Button disabled={busy} onClick={finish}>{busy ? "Setting up…" : "Create workspace"}</Button><Button variant="ghost" disabled={busy} onClick={() => update((x) => ({ ...x, onboarded: true }))}>Skip</Button></div>
     </Card>
@@ -69,7 +70,7 @@ export default function Overview() {
         <input id="qa" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask your documents anything…" className={field} />
         <Button type="submit" className="shrink-0 whitespace-nowrap">Ask</Button></form>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Questions" value={String(week.length)} hint="last 7 days" />
+        <Stat label="Questions" value={String(week.length)} hint="last 7 days, includes sample history" />
         <Stat label="Answered" value={week.length ? `${Math.round(rate * 100)}%` : "–"} hint="found in documents" tone={rate > 0.8 ? "ok" : "warn"} />
         <Stat label="Documents" value={String(w.docs.length)} hint={`${w.chunks.length} passages`} />
         <Stat label="Unread alerts" value={String(ws.notices.filter((n) => !n.read).length)} hint="notifications" />

@@ -8,12 +8,25 @@ import { extractiveFaq } from "./summary";
 const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
 export const stems = (s: string) => tokenize(s).map(stem);
 
-/** Share of distinct question terms found in the top passages (0..1). Honest, lexical, and cheap. */
+const UNITS = new Set(["week", "month", "year", "hour", "quarter"]);
+const FILLER = new Set(["many", "much", "per", "long", "often", "allowed", "allow", "get", "need"]);
+
+/** Share of distinct question terms found together in one of the top passages (0..1). Honest, lexical, and cheap.
+ *  Terms must co-occur in a single passage: spread-out generic words from different documents do not count as support. */
 export function coverage(question: string, hits: Scored[]): number {
-  const q = [...new Set(stems(question))];
-  if (!q.length || !hits.length) return 0;
-  const have = new Set(hits.slice(0, 3).flatMap((h) => stems(h.chunk.text)));
-  return q.filter((t) => have.has(t)).length / q.length;
+  const all = [...new Set(stems(question))];
+  const q = all.filter((t) => !FILLER.has(t));
+  if (!(q.length || all.length) || !hits.length) return 0;
+  const terms = q.length ? q : all;
+  let best = 0;
+  for (const h of hits.slice(0, 3)) {
+    const have = new Set(stems(h.chunk.text));
+    best = Math.max(best, terms.filter((t) => have.has(t)).length / terms.length);
+  }
+  // A time unit in the question ("per week") must itself appear in a top passage, or the match is only on generic words.
+  const unit = terms.filter((t) => UNITS.has(t));
+  if (unit.length && !unit.every((u) => hits.slice(0, 3).some((h) => stems(h.chunk.text).includes(u)))) best = Math.min(best, 0.3);
+  return best;
 }
 
 export const NOT_FOUND_BELOW = 0.34;

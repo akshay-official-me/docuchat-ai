@@ -270,6 +270,10 @@ function useWorkspaceState() {
     }
   }, [turns, ready, ai.mode]);
 
+  const askRef = useRef(ask);
+  useEffect(() => { askRef.current = ask; });
+  /** Always calls the newest `ask`, so onboarding (which just changed the document list) sees the new documents. */
+  const askLatest = (q: string) => askRef.current(q);
   const loadSamples = async (names?: string[]) => {
     let added = 0;
     for (const s of SAMPLES) {
@@ -284,7 +288,7 @@ function useWorkspaceState() {
 
   return {
     ai, ready, docs, setDocs, chunks, counts, unselected, toggle, selectMany, selectedPool, scope: scopeFolder, setScope, useEmb, setUseEmb, embStatus, busyDocs, error, setError,
-    turns, setTurns, ask, stop, regenerate, resend, streaming, patch, cmp, setCmp, comparing, hasSample, loadSample, loadSamples, wipeAll,
+    turns, setTurns, ask, askLatest, stop, regenerate, resend, streaming, patch, cmp, setCmp, comparing, hasSample, loadSample, loadSamples, wipeAll,
     addDoc, onFiles, updateDoc, removeDoc, restore, docFor, modal, setModal,
   };
 }
