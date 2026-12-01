@@ -316,7 +316,7 @@ export function DocuChat() {
       </aside>
 
       <section aria-label="Chat" className="flex min-h-[28rem] min-w-0 flex-col">
-        <h1 className="sr-only">Chat with your documents</h1>
+        <h1 className="sr-only">AI knowledge assistant: chat with your documents</h1>
         <div role="toolbar" aria-label="Chat tools" className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
           {docs.length > 1 && <Button variant={cmp.on ? "primary" : "outline"} className={tb} aria-pressed={cmp.on} onClick={() => setCmp((c) => ({ on: !c.on, a: c.a || docs[0].id, b: c.b || docs[1].id }))}>Compare two documents</Button>}
           {turns.length > 0 && <>

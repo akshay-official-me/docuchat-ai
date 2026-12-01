@@ -7,3 +7,4 @@ Decisions: no new runtime deps (own ZIP reader via DecompressionStream, own CSV 
 Env: NODE_ENV=production is set in shell -> `export NODE_ENV=development; npm i --include=dev`. Build: rm -rf .next out; NODE_ENV=production npm run build. e2e port 4273: kill old server with `pgrep -f "[s]erve out -l 4273" | xargs kill` (never pkill -f 'serve out' in-shell). WebKit not runnable; axe crashes headless Firefox.
 Live (1 Dec, 9578612): Lighthouse mobile 92-95/100/100/100; live e2e chromium+firefox 40 pass.
 Polish (1 Dec, 2nd): citation chips 44px; header-only/binary CSV rejected with message (unit+e2e); e2e 42 pass (chromium+firefox).
+AI repositioning (1 Dec, v2): README/hero/meta copy only, redeployed.

@@ -8,8 +8,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const url = "https://docuchat-ai.pages.dev";
-const title = "DocuChat AI — chat with your documents";
-const description = "Upload PDF, TXT or Markdown, ask questions, get streamed answers with cited, highlighted sources. RAG in the browser. By Akshay Kumar.";
+const title = "DocuChat AI — AI knowledge assistant for your documents";
+const description = "Stop searching policies and contracts by hand. A RAG-based AI assistant answers from your documents with cited, highlighted sources and says when it does not know. Built demo by Akshay Kumar, AI engineer.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),

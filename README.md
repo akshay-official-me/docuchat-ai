@@ -1,4 +1,6 @@
-# DocuChat AI — chat with your documents
+# DocuChat AI — an AI knowledge assistant for your documents
+
+**Teams lose hours searching policies, contracts and manuals. DocuChat is a RAG-based AI assistant that answers from your own documents, cites every claim and admits when the answer is not there.** A built portfolio demo of the knowledge-assistant building block of a custom business AI system, by Akshay Kumar (AI engineer).
 
 Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask questions in plain English, and get **streamed answers with numbered citations** and the supporting passages **highlighted** in the source text. Parsing, chunking and retrieval run **in your browser** — there is no backend and no server cost.
 
@@ -13,7 +15,7 @@ Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask
 ![Summary, key points and auto-FAQ](docs/screenshot-summary.png)
 
 ## The problem
-Long documents (policies, contracts, manuals) are slow to search and hard to trust when an AI summarises them. DocuChat answers only from the text you give it, shows exactly where each claim comes from, and says so when the document doesn't contain the answer.
+Staff spend hours searching and re-reading long documents (policies, contracts, manuals) are slow to search and hard to trust when an AI summarises them. DocuChat answers only from the text you give it, shows exactly where each claim comes from, and says so when the document doesn't contain the answer.
 
 ## Features
 **Library**
