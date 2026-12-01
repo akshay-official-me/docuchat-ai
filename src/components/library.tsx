@@ -9,11 +9,12 @@ type Props = {
   onToggle: (id: string) => void; onSelectMany: (ids: string[], on: boolean) => void;
   onUpdate: (id: string, patch: Partial<Pick<StoredDoc, "name" | "folder" | "tags">>) => void;
   onDelete: (id: string) => void; onSummary: (id: string) => void;
+  scope: string; onScope: (folder: string) => void;
 };
 
 const field = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm";
 
-export function Library({ docs, counts, unselected, onToggle, onSelectMany, onUpdate, onDelete, onSummary }: Props) {
+export function Library({ docs, counts, unselected, onToggle, onSelectMany, onUpdate, onDelete, onSummary, scope, onScope }: Props) {
   const [text, setText] = useState("");
   const [folder, setFolder] = useState("");
   const [tag, setTag] = useState("");
@@ -50,6 +51,20 @@ export function Library({ docs, counts, unselected, onToggle, onSelectMany, onUp
             </div>
           )}
         </div>
+      )}
+      {folders.length > 0 && (
+        <fieldset className="space-y-1" data-testid="scope">
+          <legend className="text-xs font-medium text-muted-foreground">Chat scope: ask about</legend>
+          <div className="flex flex-wrap gap-2">
+            {["", ...folders].map((f) => (
+              <button key={f || "all"} type="button" aria-pressed={scope === f} onClick={() => onScope(f)}
+                className={cn("min-h-11 rounded-lg border px-3 text-xs font-medium", scope === f ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>
+                {f ? `📁 ${f}` : "All documents"}
+              </button>
+            ))}
+          </div>
+          {scope && <p role="status" className="text-xs text-muted-foreground">Questions use only documents in folder “{scope}”.</p>}
+        </fieldset>
       )}
       {docs.length > 1 && (
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">

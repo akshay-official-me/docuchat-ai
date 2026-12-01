@@ -4,6 +4,8 @@ import { AIModePanel } from "@/components/kit/ai-mode-panel";
 import { Button, Card } from "@/components/kit/ui";
 import { Answer, Passage } from "@/components/answer";
 import { Library } from "@/components/library";
+import { EvidencePanel } from "@/components/evidence-panel";
+import { Onboarding } from "@/components/onboarding";
 import { HelpDialog, ImportDialog, ShareDialog, SourceViewer, SummaryDialog, download } from "@/components/dialogs";
 import { SharedView } from "@/components/shared-view";
 import { useAISettings } from "@/lib/ai-settings";
@@ -57,7 +59,10 @@ export function DocuChat() {
 
   const chunks = useMemo<Chunk[]>(() => docs.flatMap((d) => d.pages.flatMap((p, i) => makeChunks(d.id, d.name, p.text, p.page, i))), [docs]);
   const counts = useMemo(() => { const m: Record<string, number> = {}; for (const c of chunks) m[c.docId] = (m[c.docId] ?? 0) + 1; return m; }, [chunks]);
-  const selectedPool = useMemo(() => chunks.filter((c) => !unselected.has(c.docId)), [chunks, unselected]);
+  const [scope, setScope] = useState("");
+  const scopeFolder = scope && docs.some((d) => d.folder === scope) ? scope : "";
+  const inScope = useMemo(() => new Set(docs.filter((d) => !scopeFolder || d.folder === scopeFolder).map((d) => d.id)), [docs, scopeFolder]);
+  const selectedPool = useMemo(() => chunks.filter((c) => !unselected.has(c.docId) && inScope.has(c.docId)), [chunks, unselected, inScope]);
   const comparing = cmp.on && !!cmp.a && !!cmp.b && cmp.a !== cmp.b;
   const streaming = turns.some((t) => t.state === "streaming");
 
@@ -91,8 +96,21 @@ export function DocuChat() {
     const fresh = chunks.filter((c) => !vecs.current.has(c.id) && !pending.current.has(c.id));
     if (!fresh.length) return;
     fresh.forEach((c) => pending.current.add(c.id));
-    embedTexts(fresh.map((c) => c.text), setEmbStatus)
-      .then((v) => { fresh.forEach((c, i) => vecs.current.set(c.id, v[i])); setEmbStatus("Semantic search ready (embeddings computed in your browser)."); })
+    void (async () => {
+      // Reuse embeddings saved in IndexedDB (matched by chunk id + text hash + model) so reopening a document skips re-embedding.
+      const saved = await db.getVecs(fresh.map((c) => c.id));
+      const todo: Chunk[] = [];
+      for (const c of fresh) {
+        const s = saved.get(c.id);
+        if (s && s.h === db.textHash(c.text)) vecs.current.set(c.id, s.v); else todo.push(c);
+      }
+      const reused = fresh.length - todo.length;
+      if (!todo.length) { setEmbStatus(`Semantic search ready: reused ${reused} saved passage embedding${reused === 1 ? "" : "s"} (no re-embedding).`); return; }
+      const v = await embedTexts(todo.map((c) => c.text), setEmbStatus);
+      todo.forEach((c, i) => vecs.current.set(c.id, v[i]));
+      void db.putVecs(todo.map((c, i) => ({ id: c.id, h: db.textHash(c.text), v: v[i] })));
+      setEmbStatus(reused ? `Semantic search ready (${todo.length} new passages embedded, ${reused} reused from this browser).` : "Semantic search ready (embeddings computed in your browser, saved for next time).");
+    })()
       .catch(() => setEmbStatus("Embedding model unavailable — using keyword (BM25) search."))
       .finally(() => fresh.forEach((c) => pending.current.delete(c.id)));
   }, [chunks, useEmb, ready]);
@@ -299,7 +317,7 @@ export function DocuChat() {
           {busyDocs && <p role="status" className="text-xs text-muted-foreground">Reading files…</p>}
           {error && <p role="alert" className="text-xs text-red-700 dark:text-red-300">{error}</p>}
           {ready && docs.length > 0 && <p className="text-xs text-muted-foreground">Saved in this browser (IndexedDB). Nothing is uploaded.</p>}
-          <Library docs={docs} counts={counts} unselected={unselected} onToggle={toggle} onSelectMany={selectMany}
+          <Library docs={docs} counts={counts} unselected={unselected} scope={scopeFolder} onScope={setScope} onToggle={toggle} onSelectMany={selectMany}
             onUpdate={(id, p) => updateDoc(id, p)} onDelete={removeDoc} onSummary={(id) => setModal({ k: "summary", id })} />
           <label className="-mx-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-md px-2 py-2.5 text-xs text-muted-foreground">
             <input type="checkbox" checked={useEmb} onChange={(e) => setUseEmb(e.target.checked)} className="size-6 shrink-0 cursor-pointer accent-[var(--primary)]" />
@@ -343,6 +361,8 @@ export function DocuChat() {
         )}
         <p className="mb-4 hidden print:block">DocuChat AI conversation — printed {new Date().toLocaleDateString()}</p>
         <div className="flex-1 space-y-6" aria-live="polite">
+          {ready && <Onboarding hasSample={hasSample} asked={turns.length > 0} sourceOpened={turns.some((t) => t.active !== undefined)} busy={streaming}
+            onLoad={() => void loadSample()} onAsk={async () => { const p = await loadSample(); void ask(SUGGESTED[0], { pool: p, sample: true }); }} />}
           {!turns.length && (
             <Card className="space-y-3">
               <p className="text-2xl font-bold tracking-tight" aria-hidden="true">Chat with your documents</p>
@@ -386,6 +406,7 @@ export function DocuChat() {
                   </p>
                 )}
                 {t.note && <p role={t.state === "error" ? "alert" : undefined} className={cn("text-xs", t.state === "error" ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>{t.note}</p>}
+                <EvidencePanel turn={t} />
                 {t.sources.length > 0 && (
                   <div className="space-y-2 border-t border-border pt-3">
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.notFound ? "Closest passages (low relevance)" : "Sources"}</h3>
@@ -425,7 +446,7 @@ export function DocuChat() {
         </div>
         <form onSubmit={(e) => { e.preventDefault(); void ask(q); }} className="sticky bottom-0 mt-6 flex gap-2 bg-background pb-2 pt-2 print:hidden">
           <label htmlFor="q" className="sr-only">Ask a question about your documents</label>
-          <input id="q" ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={docs.length ? (comparing ? "Ask something to compare…" : "Ask about your documents…  ( / )") : "Load a document, then ask…"} aria-keyshortcuts="/"
+          <input id="q" ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={docs.length ? (comparing ? "Ask something to compare…" : scopeFolder ? `Ask about folder “${scopeFolder}”…  ( / )` : "Ask about your documents…  ( / )") : "Load a document, then ask…"} aria-keyshortcuts="/"
             className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 py-2.5 text-sm" />
           {streaming ? <Button type="button" variant="outline" onClick={stop}>■ Stop</Button> : <Button type="submit" disabled={!q.trim()}>Ask</Button>}
         </form>

@@ -6,7 +6,7 @@ import type { Confidence, StoredDoc } from "./types";
 import { extractiveFaq } from "./summary";
 
 const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
-const stems = (s: string) => tokenize(s).map(stem);
+export const stems = (s: string) => tokenize(s).map(stem);
 
 /** Share of distinct question terms found in the top passages (0..1). Honest, lexical, and cheap. */
 export function coverage(question: string, hits: Scored[]): number {

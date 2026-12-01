@@ -150,8 +150,8 @@ test("compare two documents", async ({ page }) => {
   await page.getByLabel("Document B").selectOption({ label: "finance.txt" });
   await ask(page, "What is said about days?");
   await expect(page.getByText(/Comparing “hr-policy.txt” with “finance.txt”/)).toBeVisible();
-  await expect(page.getByText(/vacation days/).first()).toBeVisible();
-  await expect(page.getByText(/thirty days/).first()).toBeVisible();
+  await expect(page.getByText(/vacation days/).locator("visible=true").first()).toBeVisible();
+  await expect(page.getByText(/thirty days/).locator("visible=true").first()).toBeVisible();
   await expect(page.getByText(/side-by-side extractive comparison/)).toBeVisible();
 });
 

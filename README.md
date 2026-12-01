@@ -36,6 +36,10 @@ Staff spend hours searching and re-reading long documents (policies, contracts, 
 - **Hybrid retrieval in the browser:** heading-aware chunking → BM25 fused (reciprocal-rank fusion) with optional local embeddings (`all-MiniLM-L6-v2` via transformers.js, loaded from jsDelivr on first use; falls back to BM25).
 - **Two AI modes.** *Demo mode* (no key, no cost): sample handbook with *pre-recorded* answers (labelled); on your own documents it returns **extractive** answers — sentences quoted from the document with citations, never generated text. *Use your own key* — OpenAI, Anthropic or Gemini; the key lives only in this tab's memory and goes only to the provider you pick.
 - Prompt-injection aware (document text is untrusted data; safe answer renderer, no HTML injection). Responsive, light/dark, keyboard accessible, 44 px touch targets, axe-clean.
+- **Answer evidence.** Under each answer, an expandable panel checks every sentence against the retrieved passages and labels it Supported, Weak overlap or No matching passage, with the best-matching passage sentence. It is a **heuristic word-overlap check** (stemmed content words; a figure missing from the passage caps a sentence at Weak; a citation pointing at a non-matching passage is flagged). It is not a model probability, and a "supported" sentence can still be wrong.
+- **Saved embeddings.** Passage vectors are stored in IndexedDB (keyed by passage id, text hash and model name), so reopening a document skips re-embedding it. The question itself is still embedded, which loads the model from the browser cache.
+- **30-second tour.** A dismissible, keyboard-accessible 3-step guide on the sample handbook; progress follows what you do and the dismissal is remembered in this browser.
+- **Chat scope.** When documents are filed in folders, a toggle limits questions to one folder (or all). The chat history stays one shared thread; it is not split per folder.
 
 ## How it works
 Files are parsed and split into heading-aware passages in your browser. A question is matched against them with keyword (BM25) and optional local semantic search, the top passages are sent to the answer step (recorded demo answers, or your own provider key), and the reply streams back with numbered citations that jump to highlighted source text.
@@ -79,7 +83,8 @@ Your documents and chat are stored only in this browser (IndexedDB); "Delete all
 - axe-core runs in Chromium only (it crashes headless Firefox on the build host); WebKit untested.
 - The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Recorded demo answers are not live model output.
 - Tested in Chromium and Firefox; Safari/WebKit was not tested (browser could not run on the build host).
-- Scanned (image-only) PDFs are not supported — there is no OCR.
+- Scanned (image-only) PDFs are not supported — there is no OCR. Not added in this release: it would need a ~10 MB+ OCR engine and language data fetched at runtime (a new third-party dependency and CSP host), which the no-new-runtime-deps rule rules out.
+- The evidence panel and the saved-embeddings reuse are checked with unit tests and e2e against a stubbed embedder; the real 23 MB model path was not re-run in CI.
 - Calls to OpenAI/Anthropic/Gemini go straight from your browser; usage is billed to your own key. Anthropic requests use its browser-access header.
 - Retrieval quality on very large documents is limited by in-browser memory; this is a demo, not a vector database.
 
