@@ -1,3 +1,29 @@
+# QA: docuchat-ai v3 product upgrade (live https://docuchat-ai.pages.dev, 1 Dec 2026)
+
+**Verdict: FAIL (1 blocking defect, 3 minor). Functional otherwise PASS. Design review: no generic AI look: PASS.**
+Tested live in Chromium (Playwright), light/dark x 1280/360, against PRODUCT-UPGRADE.md + DESIGN-BAR.md.
+
+## Defects
+1. **BLOCKER: onboarding "Ask two example questions" fails.** After "Create workspace", History and the Ask chat show both seeded questions as `error` / `0 documents` with "Add a document first…" (questions run before the 3 sample docs are indexed). First impression is two red errors. Fix: await indexing before asking the seeds (or write the recorded answers directly), then re-run e2e on a fresh profile.
+2. Minor: demo-mode retrieval for "How many remote days per week are allowed?" returns Information Security Policy sentences at "Medium (67%)" confidence instead of "not found" or the handbook. Raise the confidence threshold or require the term overlap on a content word.
+3. Minor: onboarding checkboxes use the native blue browser style, off-brand (the rest of the app is custom). Style them like the Ask page toggles.
+4. Minor: Overview says 71 questions (7 days), History lists 2, Analytics 246 (28 days). Sample volume is labelled on Analytics only; add "includes sample history" on Overview too.
+
+## Passed (evidence)
+- All 14 routes (landing, login, onboarding, overview, ask, library, library/doc, history, analytics, activity, team, billing, integrations, notifications, settings, share): load, correct h1, no overflow at 360 (light+dark), 0 console errors/page errors/failed requests.
+- One-click demo sign-in ("Continue as Maya Okafor (demo)"), onboarding, workspace persists across reload.
+- Ask (demo): extractive answers with numbered sources, evidence check "2 of 2 sentences supported", confidence, Regenerate, Retry, Edit & resend, follow-ups, not-found refusal ("I couldn't find this… won't guess"), Export Markdown/Print/Share.
+- Library search/filter/sort, CSV export OK; History search/confidence filter/select-all/bulk Delete OK; ⌘K palette + navigation OK.
+- Simulated parts labelled: Team ("mock team: no emails are sent"), Billing ("takes no payments… sample"), Integrations, Activity, Analytics, Settings ("Demo account").
+- Security: CSP/XFO/nosniff/referrer headers live; no secrets in git or bundle; `npm audit --omit=dev` 0 vulns; the only dangerouslySetInnerHTML is the theme-init constant. XSS: an uploaded .md with `<img onerror>`, `<script>`, `javascript:` link and a filename containing HTML rendered as text everywhere (no execution, no injected nodes). Typed `<img onerror>` question is inert. API key field is a password input and is not persisted to localStorage/sessionStorage.
+- research/COMPETITORS.md present: 6 products, links, facts tagged [verified]/[recalled], feature matrix, edge. Honest.
+- Design review: distinct identity (serif + mono labels, plum accent, warm paper light / plum-black dark), proper empty states, no emoji icons. Screenshots: docs/design-review/qa-*.png.
+
+## Not verified
+Own-key (real model) flow, PDF/DOCX parsing, share-link round trip, Safari/WebKit, screen-reader pass, formula-injection in CSV exports (not tested).
+
+---
+
 # QA — docuchat-ai redesign re-review (682fc35 + docs 922b385, live https://docuchat-ai.pages.dev) — QA Engineer 2, 1 Dec 2026
 
 **Verdict: PASS.** Design review PASS; all earlier design findings fixed; functional regression clean; no blockers. Earlier report kept below.
