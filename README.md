@@ -68,7 +68,7 @@ npm run lint && npm test && NODE_ENV=production npm run build && npm run e2e
 Static output is written to `out/` and can be hosted anywhere (`npx wrangler pages deploy out`).
 
 ## Privacy
-Your documents and chat are stored only in this browser (IndexedDB); "Delete all saved data" wipes them. Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
+Your documents and chat are stored only in this browser (IndexedDB); "Delete all saved data" wipes them. The site's Content-Security-Policy allows `https:` connections so that URL import can reach arbitrary pages; the app has no backend and never sends your text anywhere except as described below. Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
 
 ## Honest notes
 - **BYOK path untested with a live key.** The own-key mode is covered by mocked-provider tests only; it has not been run against a real provider key.
