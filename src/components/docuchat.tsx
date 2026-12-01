@@ -141,8 +141,8 @@ export function DocuChat() {
   const totalChunks = useMemo(() => chunks.length, [chunks]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-      <aside className="space-y-4">
+    <div className="grid min-w-0 gap-6 [overflow-wrap:anywhere] lg:grid-cols-[340px_1fr]">
+      <aside className="min-w-0 space-y-4">
         <AIModePanel />
         <Card className="space-y-3 p-4">
           <h2 className="text-sm font-semibold">Documents</h2>
@@ -162,8 +162,8 @@ export function DocuChat() {
               <li key={d.id} className="flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
                 <span className="min-w-0 truncate" title={d.name}>{d.name}</span>
                 <span className="flex shrink-0 items-center gap-2">
-                  <Badge>{d.chunks} passages</Badge>
-                  <button aria-label={`Remove ${d.name}`} onClick={() => removeDoc(d.id)} className="rounded px-1 text-muted-foreground hover:text-foreground">✕</button>
+                  <Badge>{d.chunks} {d.chunks === 1 ? "passage" : "passages"}</Badge>
+                  <button aria-label={`Remove ${d.name}`} onClick={() => removeDoc(d.id)} className="inline-flex h-8 min-w-8 items-center justify-center rounded px-1 text-muted-foreground hover:text-foreground">✕</button>
                 </span>
               </li>
             ))}
@@ -176,7 +176,7 @@ export function DocuChat() {
         </Card>
       </aside>
 
-      <section aria-label="Chat" className="flex min-h-[28rem] flex-col">
+      <section aria-label="Chat" className="flex min-h-[28rem] min-w-0 flex-col">
         <div className="flex-1 space-y-6" aria-live="polite">
           {!turns.length && (
             <Card className="space-y-3">

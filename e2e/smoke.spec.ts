@@ -25,3 +25,18 @@ test("theme toggle and BYOK privacy note", async ({ page }) => {
   await page.getByRole("radio", { name: /own key/i }).click();
   await expect(page.getByText(/never saved, logged or sent anywhere except/i)).toBeVisible();
 });
+
+test("360px: no horizontal overflow with a document loaded and a chat; tap targets >= 32px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "How much is the home office stipend?" }).click();
+  await expect(page.locator("mark.cite").first()).toBeVisible();
+  await page.getByTestId("file-input").setInputFiles({ name: "a-very-long-file-name-without-any-spaces-for-overflow-testing-1234567890.txt", mimeType: "text/plain", buffer: Buffer.from("One short passage about the budget being forty thousand euros in total.") });
+  await expect(page.getByText(/1 passage\b/)).toBeVisible();
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(0);
+  for (const loc of [page.getByRole("button", { name: /^Remove / }).first(), page.getByRole("button", { name: "Show source 1" }).first()]) {
+    const box = await loc.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(32);
+  }
+});

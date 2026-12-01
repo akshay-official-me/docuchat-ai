@@ -28,3 +28,18 @@
 
 ## Not verified
 Real BYOK streaming, real PDF upload by hand (only TXT covered by e2e), 360px overflow, colour contrast numbers.
+
+## Live QA 2026-12-01 — https://docuchat-ai.pages.dev (demo mode)
+Method: real browser on the live site + headless Chromium at 360px (light and dark). Real PDF generated for the test (travel-policy.pdf, 1 page).
+| Feature | Result |
+|---|---|
+| Load sample doc, ask, streamed answer with numbered citation + highlighted passage | PASS |
+| Upload real PDF (parsed in browser), ask, retrieved passage with page ref + highlighted sentence | PASS (demo mode correctly says it can only replay answers for the sample doc and shows passages) |
+| Semantic search model loads from CDN, then ask works | PASS |
+| Dark mode toggle, rendering | PASS |
+| Text contrast WCAG AA 4.5:1 (computed for every text node, light and dark, 360px, after a chat) | PASS, 0 failures (disabled controls excluded) |
+| 360px layout: empty state | PASS (no horizontal scroll) |
+| 360px layout: after a chat with a doc loaded | **FAIL**: page scrolls horizontally (scrollWidth 468 vs 360, light and dark). Widest: `aside.space-y-4` and the chat card, right edge 452px. Likely a grid/flex child missing `min-w-0` (and overflow-wrap on long text). |
+| Console errors | PASS (only an onnxruntime "dtype not specified" warning) |
+Minor: "1 passages" should be "1 passage"; some small tap targets at 360px (remove-doc and "show source" buttons are 20px high).
+Untested: BYOK path with a live key (no key available); scanned/image-only or very large PDFs; Safari/Firefox; screen reader pass.

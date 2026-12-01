@@ -12,7 +12,7 @@ export function Answer({ text, onCite }: { text: string; onCite: (n: number) => 
       const n = Number(m[2]);
       out.push(
         <button key={k++} onClick={() => onCite(n)} aria-label={`Show source ${n}`}
-          className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-primary/15 px-1 align-text-top text-xs font-semibold text-primary hover:bg-primary/25">
+          className="mx-0.5 inline-flex h-8 min-w-8 -my-1.5 items-center justify-center rounded bg-primary/15 px-1 align-text-top text-xs font-semibold text-primary hover:bg-primary/25">
           {n}
         </button>,
       );

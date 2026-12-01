@@ -53,6 +53,7 @@ Static output is written to `out/` and can be hosted anywhere (`npx wrangler pag
 Your document text and API key never go to any server of mine (there is none). The only third-party requests are: your chosen AI provider (own-key mode), and on first use of semantic search `cdn.jsdelivr.net` (pinned transformers.js 3.7.2) and `huggingface.co` (the ~23 MB open embedding model). Untick "Semantic search" to avoid both. A strict CSP in `public/_headers` limits connections to these hosts.
 
 ## Honest notes
+- **BYOK path untested with a live key.** The own-key mode is covered by mocked-provider tests only; it has not been run against a real provider key.
 - The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Demo answers are pre-recorded, not live model output.
 - Scanned (image-only) PDFs are not supported — there is no OCR.
 - Calls to OpenAI/Anthropic/Gemini go straight from your browser; usage is billed to your own key. Anthropic requests use its browser-access header.
