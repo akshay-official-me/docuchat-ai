@@ -59,3 +59,18 @@ Live e2e vs https://docuchat-ai.pages.dev: 4/4 pass (demo cited answer, upload+a
 axe wcag2a/aa/21aa: 0 violations (contrast AA 0) light+dark, 360+1280 on landing.
 Method: independent run on the LIVE URL, headless Chromium, 1 Dec 2026. Meta: title, description, og:image (https abs), twitter tags present; og.png 200 image/png 1200x630; robots.txt present. Secrets: git grep + live JS bundles: none. README has pitch, screenshot, features, stack, how-it-works, live link, honest limits; BYOK still marked untested with a live key. Untested: BYOK with a real key, WebKit/Safari, screen reader.
 Non-blocking fix: after the first question the landing <h1> is removed, so axe best-practice "page-has-heading-one" (moderate) fires in the chat state, all 4 viewport/theme combos. Fix: keep an h1 (e.g. sr-only) while chatting.
+
+## Live QA, feature batch (aa2bc81) 2026-12-01: PASS; 5 non-blocking defects
+Target https://docuchat-ai.pages.dev, headless Chromium, independent scripts plus the repo e2e run against live.
+- Repo e2e vs live: 22/22 pass (axe 0 violations light/dark 360/1280 incl. library + dialogs, 44px chat targets, library CRUD/persist, multi-doc ask, not-found, summary/FAQ/follow-ups, regenerate/edit, PDF pages + viewer, DOCX/CSV, URL import, compare, shortcuts, share link + JSON backup, mocked BYOK stream/Stop). Native <dialog> traps focus; Esc returns focus; 0 overflow at 360px.
+- URL import: javascript:, file:, data:, ftp: refused ("Only http(s)"); localhost/169.254.169.254/[::1] only reach the user's own browser fetch and fail with the CORS message (no SSRF possible: no backend); hostile HTML page (script, iframe, onclick, img onerror, prompt-injection text) imported as plain text, no execution.
+- Share links (#s=): XSS payloads in title/q/a/sources render as text (no execution, no javascript: links); damaged base64, wrong version, non-JSON, and a 400 MB gzip bomb all give the "damaged share link" message (2 MB decode cap works); __proto__ ignored; 5000 turns capped.
+- Imports: malformed DOCX (truncated, not a zip, empty, no body, ../ zip-slip name, entity expansion, 300 MB deflate bomb with a lying size header, 80 MB declared) all rejected or harmless with a message, tab stayed responsive. CSV formula/HTML cells stored as text; empty CSV rejected. JSON backup: XSS names/tags, wrong kind, string, no docs, __proto__, 3000 docs: no execution, clear "isn't a DocuChat backup" message. Markdown export is plain text (see 4).
+Defects:
+1. [Low/security hardening] CSP `connect-src 'self' https:` allows any https host (needed for URL import), so a future XSS could exfiltrate a typed API key. Mitigation: documented; optional: move URL import behind an explicit consent note.
+2. [Low] Citation number buttons and "Include <doc>" checkboxes are 32x32 / 24x24 (checkbox label is 44px high); README claims "44 px touch targets". Fix the buttons to min 44px or soften the README.
+3. [Low] Header-only CSV (`a,b` only) and a binary file named .csv are accepted as documents (1 and 59 junk passages). Fix: reject CSV with 0 data rows / non-text bytes.
+4. [Low] Markdown export writes imported/answer text verbatim, including raw HTML (`<img onerror>`) that a Markdown viewer that allows HTML could render. Fix: escape `<` in exported answers/questions.
+5. [Info] URL with embedded credentials (https://user:pw@host) is passed to fetch; it fails with the CORS message. Fix: reject with a clear message.
+Also seen once, not reproducible (18 loads): React hydration error #418 during the tampered-backup run.
+Untested: BYOK with a live key, WebKit/Safari, axe in Firefox (crashes on this host), screen reader.
