@@ -45,3 +45,9 @@ body { background: var(--background); color: var(--foreground); font-family: var
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 mark.cite { background: color-mix(in oklab, var(--accent) 30%, transparent); color: inherit; border-radius: 2px; padding: 0 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print {
+  body { background: #fff; color: #000; }
+  header, footer, a[href="#main"] { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  article { break-inside: avoid-page; }
+}

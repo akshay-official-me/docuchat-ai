@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Safe mini-renderer: **bold** and [n] citation chips only. No HTML injection path. */
-export function Answer({ text, onCite }: { text: string; onCite: (n: number) => void }) {
+export function Answer({ text, onCite }: { text: string; onCite?: (n: number) => void }) {
   const out: ReactNode[] = [];
   const re = /\*\*(.+?)\*\*|\[(\d{1,2})\]/g;
   let last = 0, k = 0, m: RegExpExecArray | null;
@@ -10,7 +10,8 @@ export function Answer({ text, onCite }: { text: string; onCite: (n: number) => 
     if (m[1]) out.push(<strong key={k++}>{m[1]}</strong>);
     else {
       const n = Number(m[2]);
-      out.push(
+      if (!onCite) out.push(<sup key={k++} className="mx-0.5 font-semibold text-primary">[{n}]</sup>);
+      else out.push(
         <button key={k++} onClick={() => onCite(n)} aria-label={`Show source ${n}`}
           className="mx-0.5 inline-flex h-8 min-w-8 -my-1.5 items-center justify-center rounded bg-primary/15 px-1 align-text-top text-xs font-semibold text-primary hover:bg-primary/25">
           {n}

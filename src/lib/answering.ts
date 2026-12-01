@@ -27,10 +27,10 @@ export const isNotFound = (c: Confidence) => c.level === "none" || c.level === "
 
 export const NOT_FOUND_TEXT = "I couldn't find this in the selected documents, so I won't guess. Try rephrasing, select more documents, or add the document that covers it.";
 
-const sentences = (t: string) => t.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 15);
+const sentences = (t: string) => t.split(/\n+/).flatMap((l) => l.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/)).map((s) => s.trim()).filter((s) => s.length > 15);
 
 /** Best-matching sentences from the top passages, with [n] citations. Quotes the document; never invents text. */
-export function extractiveAnswer(question: string, hits: Scored[], max = 2): string {
+export function extractiveAnswer(question: string, hits: Scored[], max = 2, offset = 0): string {
   const q = new Set(stems(question));
   const cands: { s: string; n: number; score: number }[] = [];
   hits.slice(0, 3).forEach((h, i) => {
@@ -41,7 +41,7 @@ export function extractiveAnswer(question: string, hits: Scored[], max = 2): str
     }
   });
   const top = cands.sort((a, b) => b.score - a.score).slice(0, max);
-  return top.map((c) => `${c.s} [${c.n}]`).join(" ");
+  return top.map((c) => `${c.s} [${c.n + offset}]`).join(" ");
 }
 
 /** Terms shared by two result sets / unique to each: a deterministic "compare" for demo mode. */

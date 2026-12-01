@@ -18,3 +18,7 @@ export function citedNumbers(answer: string, max: number): number[] {
   for (const m of answer.matchAll(/\[(\d{1,2})\]/g)) { const n = Number(m[1]); if (n >= 1 && n <= max) s.add(n); }
   return [...s].sort((a, b) => a - b);
 }
+
+export const FOLLOWUP_SYSTEM = `Suggest exactly 3 short follow-up questions a reader could ask next, answerable from the same documents. Reply with ONLY a JSON array of 3 strings.`;
+export const compareQuestion = (a: string, b: string, q: string) =>
+  `Compare the documents “${a}” and “${b}” on this question: ${q}\nStructure: what each says (with citations), then similarities and differences. If one document does not cover it, say so.`;
