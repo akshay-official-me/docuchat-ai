@@ -4,6 +4,8 @@ Upload a PDF, TXT or Markdown file, ask questions in plain English, and get **st
 
 **Live demo:** https://docuchat-ai.pages.dev · **Source:** https://github.com/akshay-official-me/docuchat-ai
 
+**Lighthouse (mobile, live build, 1 Dec 2026):** Performance 94–97 (3 runs) · Accessibility 100 · Best Practices 96–100 · SEO 100.
+
 | Light | Dark |
 |---|---|
 | ![DocuChat light](docs/screenshot-light.png) | ![DocuChat dark](docs/screenshot-dark.png) |
@@ -20,6 +22,9 @@ Long documents (policies, contracts, manuals) are slow to search and hard to tru
   - **Use your own key** — OpenAI, Anthropic or Gemini. The key lives only in this tab's memory, is never stored or logged, and is sent only to the provider you choose.
 - Prompt-injection aware: document text is passed as untrusted data and the model is told to ignore instructions inside it. Answers render through a tiny safe renderer (no HTML injection).
 - Responsive, light/dark, keyboard accessible (skip link, labelled controls, focus rings, reduced-motion).
+
+## How it works
+Files are parsed and split into heading-aware passages in your browser. A question is matched against them with keyword (BM25) and optional local semantic search, the top passages are sent to the answer step (recorded demo answers, or your own provider key), and the reply streams back with numbered citations that jump to highlighted source text.
 
 ## Architecture
 ```mermaid
@@ -39,7 +44,7 @@ flowchart LR
 ```
 
 ## Tech stack
-Next.js (App Router, static export) · TypeScript · Tailwind CSS 4 · pdf.js · transformers.js · Vitest · Playwright · GitHub Actions · Cloudflare Pages.
+Next.js (App Router, static export) · TypeScript · Tailwind CSS 4 · pdf.js · transformers.js · Vitest · Playwright (Chromium + Firefox) · GitHub Actions · Cloudflare Pages.
 
 ## Run locally
 ```bash
@@ -55,6 +60,7 @@ Your document text and API key never go to any server of mine (there is none). T
 ## Honest notes
 - **BYOK path untested with a live key.** The own-key mode is covered by mocked-provider tests only; it has not been run against a real provider key.
 - The sample handbook is fictional text written for this demo ("Example Co" is not a real company). Demo answers are pre-recorded, not live model output.
+- Tested in Chromium and Firefox; Safari/WebKit was not tested (browser could not run on the build host).
 - Scanned (image-only) PDFs are not supported — there is no OCR.
 - Calls to OpenAI/Anthropic/Gemini go straight from your browser; usage is billed to your own key. Anthropic requests use its browser-access header.
 - Retrieval quality on very large documents is limited by in-browser memory; this is a demo, not a vector database.
