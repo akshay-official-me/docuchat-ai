@@ -42,6 +42,11 @@ describe("CSV", () => {
     expect(p.text).toContain("Columns: name, price");
     expect(p.text).toContain("name: Gadget; price: 12");
   });
+  it("rejects header-only and binary CSVs", () => {
+    expect(() => csvToPages("name,price\n")).toThrow(/no data rows/);
+    expect(() => csvToPages("a,b\n\n,\n")).toThrow(/no data rows/);
+    expect(() => csvToPages("PK\u0003\u0004\u0000\u0000\u0000\u0000binary")).toThrow(/binary/);
+  });
 });
 
 function storedZip(name: string, content: string): ArrayBuffer {

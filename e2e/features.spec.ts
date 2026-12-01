@@ -235,3 +235,12 @@ test("BYOK: Stop ends a slow stream", async ({ page }) => {
   await expect(page.getByText("Generation stopped.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeVisible();
 });
+
+test("header-only and binary CSVs are rejected with a clear message", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles({ name: "empty.csv", mimeType: "text/csv", buffer: Buffer.from("name,price\n") });
+  await expect(page.getByText(/header row but no data rows/)).toBeVisible();
+  await expect(page.getByText("empty.csv", { exact: true })).toHaveCount(0);
+  await page.getByTestId("file-input").setInputFiles({ name: "blob.csv", mimeType: "text/csv", buffer: Buffer.from([0x50, 0x4b, 3, 4, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0]) });
+  await expect(page.getByText(/looks binary/)).toBeVisible();
+});
