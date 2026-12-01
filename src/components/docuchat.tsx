@@ -177,10 +177,11 @@ export function DocuChat() {
       </aside>
 
       <section aria-label="Chat" className="flex min-h-[28rem] min-w-0 flex-col">
+        <h1 className="sr-only">Chat with your documents</h1>
         <div className="flex-1 space-y-6" aria-live="polite">
           {!turns.length && (
             <Card className="space-y-3">
-              <h1 className="text-2xl font-bold tracking-tight">Chat with your documents</h1>
+              <p className="text-2xl font-bold tracking-tight" aria-hidden="true">Chat with your documents</p>
               <p className="text-muted-foreground">Upload a PDF, text or Markdown file and ask questions. Answers stream with numbered citations and the supporting passage highlighted. Parsing, chunking and retrieval run in your browser.</p>
               <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
                 <li>Load the sample document (or upload your own).</li>
