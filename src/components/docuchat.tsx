@@ -168,8 +168,8 @@ export function DocuChat() {
               </li>
             ))}
           </ul>
-          <label className="flex items-start gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" checked={useEmb} onChange={(e) => setUseEmb(e.target.checked)} className="mt-0.5" />
+          <label className="-mx-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-md px-2 py-2.5 text-xs text-muted-foreground">
+            <input type="checkbox" checked={useEmb} onChange={(e) => setUseEmb(e.target.checked)} className="size-6 shrink-0 cursor-pointer accent-[var(--primary)]" />
             <span>Semantic search: embed passages in your browser (downloads a ~23 MB open model once). Off = keyword search.</span>
           </label>
           {embStatus && totalChunks > 0 && <p role="status" className="text-xs text-muted-foreground">{embStatus}</p>}

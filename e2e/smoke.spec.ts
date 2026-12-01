@@ -39,4 +39,9 @@ test("360px: no horizontal overflow with a document loaded and a chat; tap targe
     const box = await loc.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(32);
   }
+  const cb = page.getByRole("checkbox", { name: /Semantic search/ });
+  const cbBox = await cb.boundingBox();
+  expect(cbBox!.width).toBeGreaterThanOrEqual(24);
+  const labelBox = await page.locator("label", { has: cb }).boundingBox();
+  expect(labelBox!.height).toBeGreaterThanOrEqual(44);
 });
