@@ -155,7 +155,7 @@ export function ShareDialog({ turns, docs, onRestore, onClose }: { turns: Turn[]
   const [link, setLink] = useState("");
   const [msg, setMsg] = useState("");
   useEffect(() => {
-    void encodeShare(toShared(turns)).then((h) => setLink(`${location.origin}${location.pathname}${SHARE_HASH}${h}`)).catch(() => setMsg("Couldn't build a link for this chat."));
+    void encodeShare(toShared(turns)).then((h) => setLink(`${location.origin}/share/${SHARE_HASH}${h}`)).catch(() => setMsg("Couldn't build a link for this chat."));
   }, [turns]);
   const tooLong = link.length > 60000;
   return (

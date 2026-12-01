@@ -14,6 +14,15 @@ Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask
 
 ![Summary, key points and auto-FAQ](docs/screenshot-summary.png)
 
+## The app (v3, Dec 2026): a multi-page workspace
+Landing page, one-click demo sign-in, first-run setup, and a sidebar app: **Overview, Ask, Library, History, Analytics, Activity log, Team, Integrations, Usage & billing, Settings, Notifications**, plus a ⌘K palette, toasts, skeleton/empty/error states, light/dark and 360px layouts.
+- Library: search, folder/tag filters, sort, bulk move/include/delete with undo, CSV export, document detail page.
+- Analytics: daily volume, answer confidence mix, top documents, per-person usage and unanswered-question gaps, drawn as SVG with a "Show the numbers" table.
+- **Simulated on purpose (labelled in the UI):** sign-in, team and roles, API keys, billing/plans/invoices, seeded 28-day usage history. No server, no payments, no real emails.
+- **Real:** retrieval, citations, per-sentence evidence check, streaming BYOK answers, exports, share links, backup, in-browser storage.
+- Competitor research behind the feature set: [research/COMPETITORS.md](research/COMPETITORS.md). Sample documents are fictional (Halden & Brook).
+- Tests: `npm test` (56 unit), `npx playwright test` (routes, onboarding, ask, palette, 360px, axe on every page in light and dark).
+
 ## The problem
 Staff spend hours searching and re-reading long documents (policies, contracts, manuals) are slow to search and hard to trust when an AI summarises them. DocuChat answers only from the text you give it, shows exactly where each claim comes from, and says so when the document doesn't contain the answer.
 

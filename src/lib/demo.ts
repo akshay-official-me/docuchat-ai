@@ -1,7 +1,7 @@
-// Demo mode content. The sample handbook is fictional text written for this demo ("Example Co" is not a real client).
-export const SAMPLE_NAME = "Example-Co-Remote-Work-Handbook.md";
+// Demo mode content. The sample handbook is fictional text written for this demo ("Halden & Brook" is a fictional company).
+export const SAMPLE_NAME = "Halden-Brook-Remote-Work-Handbook.md";
 
-export const SAMPLE_DOC = `# Example Co Remote Work Handbook (sample document)
+export const SAMPLE_DOC = `# Halden & Brook Remote Work Handbook (sample document)
 
 ## Working hours
 Core collaboration hours are 10:00 to 15:00 in each employee's local time zone. Outside core hours people may schedule their work flexibly, provided their manager agrees to the arrangement. Meetings should not be scheduled outside core hours without the consent of every attendee.
