@@ -4,7 +4,7 @@ Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask
 
 **Live demo:** https://docuchat-ai.pages.dev · **Source:** https://github.com/akshay-official-me/docuchat-ai
 
-**Lighthouse (mobile, live build, 1 Dec 2026):** Performance 94–97 (3 runs) · Accessibility 100 · Best Practices 96–100 · SEO 100.
+**Lighthouse (mobile, live build, 1 Dec 2026, after the feature batch):** Performance 92–95 (3 runs) · Accessibility 100 · Best Practices 100 · SEO 100.
 
 | Light — cited answer, confidence, follow-ups | Dark — compare two documents |
 |---|---|

@@ -5,3 +5,4 @@ Layout: src/lib = db, zip, docx, csv, url-import, summary, answering, share, typ
 Next: nothing planned. Possible: persist embeddings, OCR, per-folder chats.
 Decisions: no new runtime deps (own ZIP reader via DecompressionStream, own CSV parser); demo mode never generates text (extractive/recorded only); chat is one history for the library (not per folder); link share carries Q&A+snippets only.
 Env: NODE_ENV=production is set in shell -> `export NODE_ENV=development; npm i --include=dev`. Build: rm -rf .next out; NODE_ENV=production npm run build. e2e port 4273: kill old server with `pgrep -f "[s]erve out -l 4273" | xargs kill` (never pkill -f 'serve out' in-shell). WebKit not runnable; axe crashes headless Firefox.
+Live (1 Dec, 9578612): Lighthouse mobile 92-95/100/100/100; live e2e chromium+firefox 40 pass.
