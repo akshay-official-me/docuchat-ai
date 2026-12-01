@@ -37,6 +37,6 @@ function tailAtWord(s: string, n: number) {
   return sp > 0 ? t.slice(sp + 1) : t;
 }
 
-export function makeChunks(docId: string, docName: string, text: string, page?: number): Chunk[] {
-  return chunkText(text).map((t, i) => ({ id: `${docId}:${page ?? 0}:${i}`, docId, docName, index: i, text: t, page }));
+export function makeChunks(docId: string, docName: string, text: string, page?: number, seq?: number): Chunk[] {
+  return chunkText(text).map((t, i) => ({ id: `${docId}:${seq ?? page ?? 0}:${i}`, docId, docName, index: i, text: t, page }));
 }

@@ -1,13 +1,16 @@
-export type ParsedPage = { page?: number; text: string };
+import type { Page as ParsedPage } from "./types";
+export type { ParsedPage };
 export const MAX_BYTES = 15 * 1024 * 1024;
-export const ACCEPT = ".pdf,.txt,.md,.markdown,text/plain,text/markdown,application/pdf";
+export const ACCEPT = ".pdf,.txt,.md,.markdown,.csv,.docx,text/plain,text/markdown,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export async function parseFile(file: File): Promise<ParsedPage[]> {
   if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 15 MB`);
   const name = file.name.toLowerCase();
   if (name.endsWith(".pdf") || file.type === "application/pdf") return parsePdf(file);
+  if (name.endsWith(".docx")) return (await import("./docx")).parseDocx(await file.arrayBuffer());
+  if (name.endsWith(".csv") || file.type === "text/csv") return (await import("./csv")).csvToPages(await file.text());
   if (/\.(txt|md|markdown)$/.test(name) || file.type.startsWith("text/")) return [{ text: await file.text() }];
-  throw new Error(`${file.name}: unsupported type (use PDF, TXT or MD)`);
+  throw new Error(`${file.name}: unsupported type (use PDF, DOCX, CSV, TXT or MD)`);
 }
 
 async function parsePdf(file: File): Promise<ParsedPage[]> {
