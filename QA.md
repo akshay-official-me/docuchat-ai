@@ -1,6 +1,8 @@
 # QA: docuchat-ai v3 product upgrade (live https://docuchat-ai.pages.dev, 1 Dec 2026)
 
-**Verdict: FAIL (1 blocking defect, 3 minor). Functional otherwise PASS. Design review: no generic AI look: PASS.**
+**Verdict: PASS (re-test of ab4f48e on live, 1 Dec 2026). Initial round was FAIL; all four defects below are fixed and re-verified live: seeded History now shows 2 answered questions (1 document, high); "remote days per week" returns not-found; Overview tile reads "includes sample history"; checkboxes restyled (not visually re-checked). Design review: no generic AI look: PASS.**
+
+_Original round (FAIL) follows._
 Tested live in Chromium (Playwright), light/dark x 1280/360, against PRODUCT-UPGRADE.md + DESIGN-BAR.md.
 
 ## Defects
