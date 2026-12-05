@@ -8,20 +8,20 @@ Build a private document library (PDF, Word, CSV, web pages, TXT, Markdown), ask
 
 **Lighthouse (mobile, live build, 1 Dec 2026, after the feature batch):** Performance 92–95 (3 runs) · Accessibility 100 · Best Practices 100 · SEO 100.
 
-| Light — cited answer, confidence, follow-ups | Dark — compare two documents |
+| Reading room, light | Reading room, dark |
 |---|---|
 | ![DocuChat light](docs/screenshot-light.png) | ![DocuChat dark](docs/screenshot-dark.png) |
 
 ![Summary, key points and auto-FAQ](docs/screenshot-summary.png)
 
-## The app (v3, Dec 2026): a multi-page workspace
-Landing page, one-click demo sign-in, first-run setup, and a sidebar app: **Overview, Ask, Library, History, Analytics, Activity log, Team, Integrations, Usage & billing, Settings, Notifications**, plus a ⌘K palette, toasts, skeleton/empty/error states, light/dark and 360px layouts.
+## The app: a reading room
+Landing page and a one-click demo that opens with three sample documents already shelved and a few answered questions (made by the same demo-mode rules the ask box uses). The home screen is the reading room: document shelf, ask box, answers with sources in the margin. A narrow spine holds **Ask, Library, History, Analytics**, with Activity log, Team, Integrations, Usage & billing and Settings under More, plus Notifications, plus a ⌘K palette, toasts, skeleton/empty/error states, light/dark and 360px layouts.
 - Library: search, folder/tag filters, sort, bulk move/include/delete with undo, CSV export, document detail page.
 - Analytics: daily volume, answer confidence mix, top documents, per-person usage and unanswered-question gaps, drawn as SVG with a "Show the numbers" table.
 - **Simulated on purpose (labelled in the UI):** sign-in, team and roles, API keys, billing/plans/invoices, seeded 28-day usage history. No server, no payments, no real emails.
 - **Real:** retrieval, citations, per-sentence evidence check, streaming BYOK answers, exports, share links, backup, in-browser storage.
 - Competitor research behind the feature set: [research/COMPETITORS.md](research/COMPETITORS.md). Sample documents are fictional (Halden & Brook).
-- Tests: `npm test` (56 unit), `npx playwright test` (routes, onboarding, ask, palette, 360px, axe on every page in light and dark).
+- Tests: `npm test` (60 unit), `npx playwright test` (routes, demo preload, ask, palette, 360px, axe on every page in light and dark).
 
 ## The problem
 Staff spend hours searching and re-reading long documents (policies, contracts, manuals) are slow to search and hard to trust when an AI summarises them. DocuChat answers only from the text you give it, shows exactly where each claim comes from, and says so when the document doesn't contain the answer.
@@ -47,7 +47,7 @@ Staff spend hours searching and re-reading long documents (policies, contracts, 
 - Prompt-injection aware (document text is untrusted data; safe answer renderer, no HTML injection). Responsive, light/dark, keyboard accessible, 44 px touch targets, axe-clean.
 - **Answer evidence.** Under each answer, an expandable panel checks every sentence against the retrieved passages and labels it Supported, Weak overlap or No matching passage, with the best-matching passage sentence. It is a **heuristic word-overlap check** (stemmed content words; a figure missing from the passage caps a sentence at Weak; a citation pointing at a non-matching passage is flagged). It is not a model probability, and a "supported" sentence can still be wrong.
 - **Saved embeddings.** Passage vectors are stored in IndexedDB (keyed by passage id, text hash and model name), so reopening a document skips re-embedding it. The question itself is still embedded, which loads the model from the browser cache.
-- **30-second tour.** A dismissible, keyboard-accessible 3-step guide on the sample handbook; progress follows what you do and the dismissal is remembered in this browser.
+- **Getting-started pill.** A small "Guide" button with four steps that tick from what you actually do; "Hide guide" is remembered in this browser.
 - **Chat scope.** When documents are filed in folders, a toggle limits questions to one folder (or all). The chat history stays one shared thread; it is not split per folder.
 
 ## How it works

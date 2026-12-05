@@ -33,4 +33,5 @@ export function byUser(events: Ev[]): { user: string; count: number }[] {
 export const answeredRate = (events: Ev[]) => (events.length ? events.filter((e) => e.level === "high" || e.level === "medium").length / events.length : 0);
 export const since = (events: Ev[], days: number, now = Date.now()) => events.filter((e) => e.t >= now - days * DAY);
 export const monthStart = (now = Date.now()) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
+/** Human title for a file name: wraps cleanly instead of being cut off. */
 export const shortDoc = (n: string) => n.replace(/\.[a-z]+$/i, "").replace(/^Halden-Brook-/, "").replace(/-/g, " ");

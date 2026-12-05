@@ -27,6 +27,7 @@ export default function LibraryPage() {
   const [sort, setSort] = useState<Sort>("added");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState(false);
+  const [more, setMore] = useState(false);
   const [bulk, setBulk] = useState("");
   const drop = useRef<HTMLInputElement>(null);
   useEffect(() => { if (new URLSearchParams(location.search).get("add")) drop.current?.focus(); }, []);
@@ -65,11 +66,14 @@ export default function LibraryPage() {
         : docs.length === 0 ? <Empty title="Your library is empty" body="Add a file above, import a web page, or load the sample handbook, security policy and vendor contract to try the product." action={<Button onClick={() => void w.loadSamples()}>Load sample documents</Button>} />
         : (
         <>
-          <div className="mb-3 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
             <div><label htmlFor="lib-search" className="sr-only">Search documents</label><input id="lib-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search names, tags, collections…" className={field} /></div>
+            <Button variant="outline" className="sm:hidden" aria-expanded={more} aria-controls="lib-filters" onClick={() => setMore(!more)}>Filter &amp; sort{folder || tag ? " ·" : ""}</Button>
+            <div id="lib-filters" className={cn("col-span-2 space-y-2 sm:contents", !more && "hidden")}>
             <div><label htmlFor="lib-folder" className="sr-only">Collection</label><select id="lib-folder" value={folder} onChange={(e) => setFolder(e.target.value)} className={field}><option value="">All collections</option>{folders.map((f) => <option key={f}>{f}</option>)}</select></div>
             <div><label htmlFor="lib-tag" className="sr-only">Tag</label><select id="lib-tag" value={tag} onChange={(e) => setTag(e.target.value)} className={field}><option value="">All tags</option>{tags.map((f) => <option key={f}>{f}</option>)}</select></div>
             <div><label htmlFor="lib-sort" className="sr-only">Sort by</label><select id="lib-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={field}><option value="added">Newest first</option><option value="name">Name A to Z</option><option value="size">Largest first</option></select></div>
+            </div>
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm" role="toolbar" aria-label="Bulk actions">
             <label className="flex min-h-11 items-center gap-2">{cb(allOn, "Select all shown documents", () => setSel(allOn ? new Set() : new Set(shown.map((d) => d.id))))}<span className="text-muted-foreground">{picked.length ? `${picked.length} selected` : `${shown.length} document${shown.length === 1 ? "" : "s"}`}</span></label>
@@ -90,8 +94,8 @@ export default function LibraryPage() {
               {shown.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 sm:flex-nowrap">
                   {cb(sel.has(d.id), `Select ${d.name}`, () => flip(d.id))}
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/workspace/library/doc/?id=${encodeURIComponent(d.id)}`} className="block min-h-6 truncate font-medium hover:underline">{d.name}</Link>
+                  <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
+                    <Link href={`/workspace/library/doc/?id=${encodeURIComponent(d.id)}`} className="block min-h-6 font-medium [overflow-wrap:anywhere] hover:underline">{d.name}</Link>
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{d.folder && <Badge>{d.folder}</Badge>}{d.tags.map((t) => <Badge key={t}>#{t}</Badge>)}<span>{counts[d.id] ?? 0} passages · {words(d).toLocaleString()} words · added {ago(d.addedAt)}</span></p>
                   </div>
                   <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">{cb(!unselected.has(d.id), `Search ${d.name} when asking`, () => toggle(d.id))}In Ask</label>

@@ -12,18 +12,20 @@ import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 import { ToastProvider, useToast } from "./toast";
 import { Palette } from "./palette";
 import { NAV } from "./nav";
+import { Spine } from "./spine";
 
 
-const TITLES: Record<string, string> = { workspace: "Overview", ask: "Ask", library: "Library", doc: "Document", history: "History", analytics: "Analytics", activity: "Activity log", team: "Team", integrations: "Integrations", billing: "Usage & billing", settings: "Settings", notifications: "Notifications" };
+const TITLES: Record<string, string> = { workspace: "Ask", ask: "Ask", library: "Library", doc: "Document", history: "History", analytics: "Analytics", activity: "Activity log", team: "Team", integrations: "Integrations", billing: "Usage & billing", settings: "Settings", notifications: "Notifications" };
 
 function Crumbs() {
+  const ws = useWS();
   const parts = usePathname().split("/").filter(Boolean);
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
       <ol className="flex items-center gap-1 text-sm text-muted-foreground">
         {parts.map((p, i) => {
           const href = "/" + parts.slice(0, i + 1).join("/") + "/", last = i === parts.length - 1, name = TITLES[p] ?? p;
-          return <li key={href} className={cn("flex items-center gap-1", !last && i === 0 && "hidden sm:flex")}>{i > 0 && <N.NChevron width={14} height={14} className="hidden sm:block" />}{last ? <span aria-current="page" className="truncate font-medium text-foreground">{i === 0 ? "Halden & Brook" : name}</span> : <Link href={href} className="hover:underline">{i === 0 ? "Workspace" : name}</Link>}</li>;
+          return <li key={href} className={cn("flex items-center gap-1", !last && i === 0 && "hidden sm:flex")}>{i > 0 && <N.NChevron width={14} height={14} className="hidden sm:block" />}{last ? <span aria-current="page" className="truncate font-medium text-foreground">{i === 0 ? ws?.settings.workspace : name}</span> : <Link href={href} className="inline-flex min-h-6 items-center hover:underline">{i === 0 ? "Workspace" : name}</Link>}</li>;
         })}
       </ol>
     </nav>
@@ -69,6 +71,8 @@ function Bell() {
   );
 }
 
+const isOn = (path: string, href: string) => (href === "/workspace/" ? /^\/workspace(\/ask)?\/?$/.test(path) : path.startsWith(href.slice(0, -1)));
+
 function Frame({ children }: { children: ReactNode }) {
   const ws = useWS();
   const router = useRouter();
@@ -83,7 +87,7 @@ function Frame({ children }: { children: ReactNode }) {
   if (lastPath !== path) { setLastPath(path); setNav(false); }
   useEffect(() => {
     let g = false;
-    const go: Record<string, string> = { o: "/workspace/", a: "/workspace/ask/", l: "/workspace/library/", h: "/workspace/history/", n: "/workspace/analytics/", s: "/workspace/settings/" };
+    const go: Record<string, string> = { o: "/workspace/", a: "/workspace/", l: "/workspace/library/", h: "/workspace/history/", n: "/workspace/analytics/", s: "/workspace/settings/" };
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
@@ -101,6 +105,7 @@ function Frame({ children }: { children: ReactNode }) {
   const groups = useMemo(() => ["Work", "Insights", "Workspace"].map((g) => ({ g, items: NAV.filter((n) => n.group === g) })), []);
   if (!ws?.session) return <div className="grid min-h-dvh place-items-center" role="status"><p className="text-sm text-muted-foreground">Opening your workspace…</p></div>;
   const s = ws.session;
+  const out = () => { signOut(); toast("Signed out. Your data stays in this browser."); router.push("/"); };
 
   const sidebar = (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
@@ -112,7 +117,7 @@ function Frame({ children }: { children: ReactNode }) {
         {groups.map(({ g, items }) => (
           <div key={g}><p className="kicker px-2 pb-1">{g}</p>
             <ul className="space-y-0.5">{items.map((it) => {
-              const on = it.href === "/workspace/" ? path === "/workspace/" || path === "/workspace" : path.startsWith(it.href.slice(0, -1));
+              const on = isOn(path, it.href);
               return <li key={it.href}><Link href={it.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm", on ? "bg-primary/10 font-semibold text-primary" : "text-foreground/80 hover:bg-muted")}><it.icon />{it.label}</Link></li>;
             })}</ul>
           </div>
@@ -120,15 +125,15 @@ function Frame({ children }: { children: ReactNode }) {
       </nav>
       <div className="flex items-center gap-2.5 rounded-lg border border-border p-2.5">
         <Avatar name={s.name} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{s.name}</p><p className="truncate text-xs text-muted-foreground">{s.role} · demo account</p></div>
-        <button type="button" aria-label="Sign out" title="Sign out" onClick={() => { signOut(); toast("Signed out. Your data stays in this browser."); router.push("/"); }} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted"><N.NOut /></button>
+        <button type="button" aria-label="Sign out" title="Sign out" onClick={out} className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted"><N.NOut /></button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr] print:block">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[5.75rem_minmax(0,1fr)] print:block">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-      <aside className="binding sticky top-0 hidden h-dvh lg:block print:hidden">{sidebar}</aside>
+      <aside className="binding sticky top-0 z-40 hidden h-dvh lg:block print:hidden"><Spine path={path} onSearch={() => setPal(true)} onSignOut={out} /></aside>
       {nav && <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu"><button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setNav(false)} /><div className="binding rise absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] shadow-2xl">{sidebar}</div></div>}
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur sm:px-6 print:hidden">
@@ -137,7 +142,7 @@ function Frame({ children }: { children: ReactNode }) {
           <button type="button" aria-label="Open command palette" onClick={() => setPal(true)} className="hidden min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs text-muted-foreground hover:bg-muted sm:inline-flex"><N.NCommand width={14} height={14} />Command <kbd className="font-mono">⌘K</kbd></button>
           <Bell /><ThemeToggle />
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 [overflow-wrap:anywhere] sm:px-6 sm:py-8">
+        <main id="main" className="mx-auto w-full max-w-[86rem] flex-1 px-3 py-6 [overflow-wrap:anywhere] sm:px-6 sm:py-8">
           {ready ? children : <div className="space-y-4" role="status" aria-label="Loading workspace"><Skeleton className="h-9 w-1/3" /><Skeleton className="h-24" /><Skeleton className="h-64" /></div>}
         </main>
       </div>

@@ -13,7 +13,7 @@ export type Ev = { t: number; level: Level; mode: "demo" | "byok"; doc: string; 
 export type ApiKey = { id: string; name: string; prefix: string; created: number; lastUsed: number | null; scope: "read" | "read-write" };
 export type Settings = { workspace: string; answerStyle: "concise" | "detailed"; showEvidence: boolean; retentionDays: number; digest: boolean; alertNotFound: boolean; semantic: boolean };
 export type WS = {
-  v: 1; session: { name: string; email: string; role: Role } | null; onboarded: boolean; checklistDismissed: boolean;
+  v: 1; session: { name: string; email: string; role: Role } | null; onboarded: boolean; checklistDismissed: boolean; preloaded?: boolean;
   settings: Settings; members: Member[]; activity: Activity[]; notices: Notice[]; events: Ev[]; keys: ApiKey[]; roadmap: string[];
 };
 

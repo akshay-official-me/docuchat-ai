@@ -1,22 +1,44 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-async function signedIn(page: Page, finish = true) {
+const answered = (page: Page, q: string) => expect(page.getByRole("article", { name: "Question and answer" }).filter({ has: page.getByRole("heading", { name: q }) }).getByTestId("confidence")).toBeVisible({ timeout: 20000 });
+
+async function signedIn(page: Page) {
   await page.goto("/");
   await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
   await page.getByRole("button", { name: /Continue as Maya/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
-  if (finish) {
-    await page.getByLabel("Workspace name").waitFor();
-    await page.getByRole("checkbox", { name: /two example questions/ }).uncheck();
-    await page.getByRole("button", { name: "Create workspace" }).click();
-    await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Maya/ })).toBeVisible({ timeout: 20000 });
-  }
+  await expect(page.getByRole("heading", { name: "How much is the home office stipend?" })).toBeVisible({ timeout: 20000 });
 }
 
-test("landing, demo sign-in, onboarding, overview", async ({ page }) => {
+test("one-click demo opens on answered questions with margin sources, a full shelf and a guide pill", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await signedIn(page);
-  await expect(page.getByText("Getting started")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Shelf" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("complementary", { name: "Sources in the margin" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Earlier question" })).toHaveCount(3);
+  await page.getByRole("button", { name: /Can I carry over unused vacation days/ }).click();
+  await expect(page.getByTestId("confidence")).toHaveCount(2);
+  await page.getByRole("button", { name: "Guide 0/4" }).click();
+  await page.getByRole("button", { name: "Hide guide" }).click();
+  await expect(page.getByRole("button", { name: /^Guide/ })).toHaveCount(0);
+});
+
+test("360px: sources sit behind one button, and a new question stays in view above its answer", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signedIn(page);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByLabel("Collection")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sources 3/3" }).click();
+  await expect(page.getByLabel("Collection")).toBeVisible();
+  await page.getByRole("button", { name: "Sources 3/3" }).click();
+  const q = "What are the rules for using public Wi-Fi?";
+  await page.getByLabel("Ask a question about your documents").fill(q);
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await answered(page, q);
+  const box = (await page.getByRole("heading", { name: q }).boundingBox())!;
+  expect(box.y).toBeGreaterThan(60);
+  expect(box.y).toBeLessThan(300);
 });
 
 test("guard: workspace redirects to login without a session", async ({ page }) => {
@@ -27,7 +49,7 @@ test("guard: workspace redirects to login without a session", async ({ page }) =
 test("ask: recorded answer with citation, then history, analytics and export", async ({ page }) => {
   await signedIn(page);
   await page.goto("/workspace/ask/?q=" + encodeURIComponent("How much is the home-office stipend?"));
-  await expect(page.getByTestId("confidence")).toBeVisible({ timeout: 20000 });
+  await answered(page, "How much is the home-office stipend?");
   await page.goto("/workspace/history/");
   await expect(page.getByText("home-office stipend").first()).toBeVisible();
   await page.goto("/workspace/analytics/");

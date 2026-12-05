@@ -1,7 +1,6 @@
 import * as N from "@/components/kit/nav-icons";
 export const NAV = [
-  { href: "/workspace/", label: "Overview", icon: N.NHome, group: "Work" },
-  { href: "/workspace/ask/", label: "Ask", icon: N.NAsk, group: "Work" },
+  { href: "/workspace/", label: "Ask", icon: N.NAsk, group: "Work" },
   { href: "/workspace/library/", label: "Library", icon: N.NLibrary, group: "Work" },
   { href: "/workspace/history/", label: "History", icon: N.NHistory, group: "Work" },
   { href: "/workspace/analytics/", label: "Analytics", icon: N.NChart, group: "Insights" },

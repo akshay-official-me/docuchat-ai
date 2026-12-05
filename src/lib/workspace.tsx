@@ -14,7 +14,8 @@ import { SEC_DOC, SEC_NAME, MSA_DOC, MSA_NAME } from "@/lib/seed-docs";
 import { NOT_FOUND_TEXT, compareTerms, confidence, extractiveAnswer, heuristicFollowUps, isNotFound } from "@/lib/answering";
 import { parseFollowUps } from "@/lib/summary";
 import type { Backup } from "@/lib/share";
-import { logActivity, recordEvent, update, useWS } from "@/lib/store";
+import { getWS, logActivity, recordEvent, update, useWS } from "@/lib/store";
+import { buildPreload } from "@/lib/preload";
 import * as db from "@/lib/db";
 import type { Confidence, Page, StoredDoc, Summary, Turn } from "@/lib/types";
 
@@ -65,7 +66,18 @@ function useWorkspaceState() {
   // Load the library + chat from IndexedDB, and detect a shared link.
   useEffect(() => {
     void (async () => {
-      const [d, t] = await Promise.all([db.listDocs(), db.loadChat()]);
+      let [d, t] = await Promise.all([db.listDocs(), db.loadChat()]);
+      // First visit to the one-click demo: open with documents on the shelf and answers to read, never an empty room.
+      const first = getWS();
+      if (first.session && !first.preloaded) {
+        if (!d.length && !t.length) {
+          const now = Date.now();
+          d = SAMPLES.map((s, i): StoredDoc => ({ id: newDocId(), name: s.name, folder: s.folder, tags: s.tags, pages: [{ text: s.text }], addedAt: now - 5 * 3_600_000 + i, origin: "sample" }));
+          t = buildPreload(d, now);
+          await Promise.all([...d.map((x) => db.putDoc(x)), db.saveChat(t)]);
+        }
+        update((x) => ({ ...x, preloaded: true, onboarded: true }));
+      }
       uid = Math.max(uid, ...t.map((x) => x.id), 0);
       t.forEach((x) => recorded.current.add(x.id));
       setDocs((cur) => [...d.filter((x) => !cur.some((y) => y.id === x.id)), ...cur]);
