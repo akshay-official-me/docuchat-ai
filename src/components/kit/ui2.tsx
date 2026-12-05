@@ -26,9 +26,9 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
 export const field = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm";
 export function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "ok" | "warn" | "bad" }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
       <p className="kicker">{label}</p>
-      <p className={cn("serif mt-1 text-3xl font-semibold tracking-tight tabular-nums", tone === "ok" && "text-accent", tone === "warn" && "text-warn", tone === "bad" && "text-danger")}>{value}</p>
+      <p className={cn("serif mt-1 text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums", tone === "ok" && "text-accent", tone === "warn" && "text-warn", tone === "bad" && "text-danger")}>{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

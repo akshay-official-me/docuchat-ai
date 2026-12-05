@@ -1,20 +1,28 @@
 "use client";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import type { DayPoint } from "@/lib/analytics";
 
 /** Stacked daily bars (answered + not found). Hand-drawn SVG: bars from zero, the peak labelled, a table behind a disclosure. */
 export function DailyBars({ data, label }: { data: DayPoint[]; label: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const id = useId();
-  const W = 640, H = 200, pl = 28, pb = 22, pt = 18;
+  // Drawn at the width it is shown, so labels stay readable on a phone instead of shrinking with the picture.
+  const [W, setW] = useState(640);
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const o = new ResizeObserver(() => { if (el.clientWidth) setW(el.clientWidth); });
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const H = 200, pl = 28, pr = 18, pb = 22, pt = 18;
   const max = Math.max(4, ...data.map((d) => d.total));
   const top = Math.ceil(max / 4) * 4;
-  const bw = (W - pl) / data.length;
+  const bw = (W - pl - pr) / data.length;
   const y = (v: number) => pt + (H - pt - pb) * (1 - v / top);
   const peak = data.reduce((m, d, i) => (d.total > data[m].total ? i : m), 0);
-  const step = data.length > 20 ? 7 : data.length > 10 ? 3 : 2;
+  const step = Math.max(1, Math.ceil(50 / bw));
   return (
-    <div>
+    <div ref={measure}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={id} className="h-auto w-full">
         <title id={id}>{label}</title>
         {[0, 1, 2, 3, 4].map((i) => { const v = (top / 4) * i; return <g key={i}><line x1={pl} x2={W} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" /><text x={pl - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill="var(--muted-foreground)">{v}</text></g>; })}
@@ -25,7 +33,7 @@ export function DailyBars({ data, label }: { data: DayPoint[]; label: string }) 
               <rect x={pl + i * bw} y={pt} width={bw} height={H - pt - pb} fill="transparent" />
               <rect x={x} y={y(d.answered)} width={w} height={Math.max(0, y(0) - y(d.answered))} rx="2" fill="var(--primary)" opacity={hover === null || hover === i ? 1 : 0.45} />
               {d.notFound > 0 && <rect x={x} y={y(d.total)} width={w} height={y(d.answered) - y(d.total)} rx="2" fill="var(--hl)" stroke="var(--foreground)" strokeWidth="0.6" opacity={hover === null || hover === i ? 1 : 0.45} />}
-              {i % step === data.length % step || i === data.length - 1 ? <text x={x + w / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">{d.label}</text> : null}
+              {(data.length - 1 - i) % step === 0 ? <text x={x + w / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">{d.label}</text> : null}
             </g>
           );
         })}

@@ -35,3 +35,14 @@ export const since = (events: Ev[], days: number, now = Date.now()) => events.fi
 export const monthStart = (now = Date.now()) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 /** Human title for a file name: wraps cleanly instead of being cut off. */
 export const shortDoc = (n: string) => n.replace(/\.[a-z]+$/i, "").replace(/^Halden-Brook-/, "").replace(/-/g, " ");
+
+/** Repeated questions become one row with a count: most asked first, then most recent. Events arrive oldest first. */
+export function groupQuestions(qs: (string | undefined)[]): { q: string; n: number }[] {
+  const seen = new Map<string, { q: string; n: number }>();
+  for (const q of [...qs].reverse()) {
+    if (!q) continue;
+    const k = q.trim().toLowerCase(), row = seen.get(k);
+    if (row) row.n++; else seen.set(k, { q, n: 1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n);
+}
