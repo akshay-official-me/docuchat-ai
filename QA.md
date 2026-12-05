@@ -1,3 +1,17 @@
+# QA — docuchat-ai auto-deploy (2026-12-05) — **PASS**
+Reviewer: QA & Security Engineer · commit `eb88dd1` · live https://docuchat-ai.pages.dev
+
+| Check | Result |
+|---|---|
+| Action run | [push to main](https://github.com/akshay-official-me/docuchat-ai/actions/runs/47541609129): build + deploy succeeded, first attempt; 58 unit, 16 e2e (2 skipped) |
+| Live | 200; CSP (matches public/_headers), nosniff, X-Frame-Options, Referrer-Policy; home page identical to this run's deployment; all home-page scripts 200 |
+| Live smoke | demo sign-in → onboarding seeds 2 questions → recorded cited answer; off-topic question says "not found"; "includes sample history" label shown |
+| Security | PR runs get no secrets (deploy gated to push on main); token permission read-only; no secret patterns or .env files in history; npm audit 0 |
+
+Shared workflow findings: /data/portfolio/_qa/autodeploy-QA-2026-12-05.md
+
+---
+
 # QA: docuchat-ai v3 product upgrade (live https://docuchat-ai.pages.dev, 1 Dec 2026)
 
 **Verdict: PASS (re-test of ab4f48e on live, 1 Dec 2026). Initial round was FAIL; all four defects below are fixed and re-verified live: seeded History now shows 2 answered questions (1 document, high); "remote days per week" returns not-found; Overview tile reads "includes sample history"; checkboxes restyled (not visually re-checked). Design review: no generic AI look: PASS.**
