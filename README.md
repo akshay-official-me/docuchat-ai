@@ -99,3 +99,7 @@ Your documents and chat are stored only in this browser (IndexedDB); "Delete all
 
 ---
 **Built by Akshay Kumar — available for freelance AI & full-stack projects.** Profiles: _links to be added_. MIT licensed.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/docuchat-ai/actions). If all pass, the build is deployed to https://docuchat-ai.pages.dev (Cloudflare Pages).
