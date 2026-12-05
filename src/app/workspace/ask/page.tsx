@@ -21,6 +21,7 @@ import type { Confidence } from "@/lib/types";
 const LEVEL: Record<Confidence["level"], string> = { high: "text-accent", medium: "text-warn", low: "text-danger", none: "text-danger" };
 const LABEL: Record<Confidence["level"], string> = { high: "High", medium: "Medium", low: "Low", none: "None" };
 const tb = "min-h-11 px-3";
+const seg = "min-h-11 !rounded-none !border-0 px-3";
 
 export default function AskPage() {
   const w = useWorkspace();
@@ -47,12 +48,12 @@ export default function AskPage() {
   return (
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col">
       <PageHeader title="Ask your documents" sub="Answers quote the passage behind each claim. If the documents do not cover it, the answer says so."
-        actions={turns.length > 0 ? <>
-          <Button variant="outline" className={tb} onClick={() => { download("docuchat-chat.md", chatToMarkdown(turns), "text/markdown"); logActivity("exported the chat to Markdown", "Ask", "export"); toast("Markdown downloaded."); }}>Export Markdown</Button>
-          <Button variant="outline" className={tb} onClick={() => window.print()}>Print / PDF</Button>
-          <Button variant="outline" className={tb} onClick={() => setModal({ k: "share" })}>Share</Button>
-          <Button variant="outline" className={tb} onClick={() => { const prev = turns; if (streaming) stop(); w.setTurns([]); toast("Chat cleared.", { undo: () => w.setTurns(prev) }); }}>Clear chat</Button>
-        </> : <Button variant="outline" className={tb} onClick={() => setModal({ k: "share" })}>Import / backup</Button>} />
+        actions={turns.length > 0 ? <div role="group" aria-label="Conversation actions" className="flex divide-x divide-border overflow-hidden rounded-lg border border-border bg-card">
+          <Button variant="ghost" className={seg} aria-label="Export Markdown" onClick={() => { download("docuchat-chat.md", chatToMarkdown(turns), "text/markdown"); logActivity("exported the chat to Markdown", "Ask", "export"); toast("Markdown downloaded."); }}>Export</Button>
+          <Button variant="ghost" className={seg} aria-label="Print / PDF" onClick={() => window.print()}>Print</Button>
+          <Button variant="ghost" className={seg} onClick={() => setModal({ k: "share" })}>Share</Button>
+          <Button variant="ghost" className={seg} aria-label="Clear chat" onClick={() => { const prev = turns; if (streaming) stop(); w.setTurns([]); toast("Chat cleared.", { undo: () => w.setTurns(prev) }); }}>Clear</Button>
+        </div> : <Button variant="outline" className={tb} onClick={() => setModal({ k: "share" })}>Import / backup</Button>} />
       <ScopeBar />
       <p className="mb-4 hidden print:block">DocuChat conversation, printed {new Date().toLocaleDateString()}</p>
       <div className="flex-1 space-y-6" aria-live="polite">
@@ -80,12 +81,13 @@ export default function AskPage() {
                 <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
               </form>
             ) : (
-              <div className="flex flex-col items-end">
-                <p className="serif w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-base text-primary-foreground">{t.q}</p>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-1">
+                <div className="min-w-0"><p className="kicker mb-1">Question {ti + 1}</p><h2 className="serif text-xl font-medium leading-snug sm:text-[1.75rem]"><span className="question">{t.q}</span></h2></div>
                 {!streaming && <button type="button" onClick={() => setEditing({ id: t.id, text: t.q })} aria-label={`Edit and resend: ${t.q}`} title="Edit and re-run (replaces this and later answers)" className="min-h-11 rounded px-2 text-xs text-muted-foreground underline print:hidden">Edit &amp; resend</button>}
               </div>
             )}
-            <Card className="space-y-3 border-l-4 border-l-primary">
+            <Card className={cn("overflow-hidden !p-0 shadow-sm", t.sources.length > 0 && "xl:grid xl:grid-cols-[minmax(0,1fr)_22rem]")}>
+              <div className="min-w-0 space-y-4 p-4 sm:p-7">
               {t.compare && <p className="text-xs font-medium text-muted-foreground">Comparing “{t.compare.a}” with “{t.compare.b}”</p>}
               {t.a ? <Answer text={t.a} onCite={(n) => { patch(t.id, { active: n }); document.getElementById(`src-${t.id}-${n}`)?.scrollIntoView?.({ block: "nearest" }); }} /> : t.state === "streaming" ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 animate-pulse rounded-full bg-primary" aria-hidden />Searching passages…</p> : null}
               {t.state === "streaming" && t.a && <span className="inline-block h-4 w-1 animate-pulse bg-foreground align-middle" aria-hidden />}
@@ -99,24 +101,6 @@ export default function AskPage() {
               {t.note && <p role={t.state === "error" ? "alert" : undefined} className={cn("text-xs", t.state === "error" ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>{t.note}</p>}
               {t.state === "error" && !streaming && <Button variant="outline" className={tb} onClick={() => regenerate(t)}><IconRefresh />Retry</Button>}
               {(showEv) && <EvidencePanel turn={t} />}
-              {t.sources.length > 0 && (
-                <div className="space-y-2 border-t border-border pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.notFound ? "Closest passages (low relevance)" : "Sources"}</h3>
-                  {t.sources.map((s, i) => {
-                    const n = i + 1, cited = citedNumbers(t.a, t.sources.length).includes(n), marks = highlightSentences(s.chunk.text, `${t.q} ${t.a}`);
-                    return (
-                      <div key={s.chunk.id} id={`src-${t.id}-${n}`} className={cn("break-inside-avoid rounded-lg border p-3 text-sm", t.active === n ? "border-primary ring-2 ring-primary/30" : "border-border", !cited && t.a && !t.notFound && "opacity-70")}>
-                        <p className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-                          <span className="rounded bg-primary/15 px-1.5 font-semibold text-primary">{n}</span>
-                          <span>{s.chunk.docName}{s.chunk.page ? ` · p.${s.chunk.page}` : ""}</span>
-                          {docFor(s.chunk.docId) && <button type="button" onClick={() => setModal({ k: "source", docId: s.chunk.docId, page: s.chunk.page, passage: s.chunk.text, context: `${t.q} ${t.a}` })} aria-label={`Open source ${n} in the document`} className="-my-2 ml-auto min-h-11 rounded px-2 text-primary hover:underline print:hidden">View in document</button>}
-                        </p>
-                        <p className="whitespace-pre-line leading-relaxed"><Passage text={s.chunk.text} marks={marks} /></p>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
               {t.state !== "streaming" && ti === turns.length - 1 && (
                 <div className="flex flex-wrap items-center gap-2 print:hidden">
                   <Button variant="outline" className={tb} onClick={() => regenerate(t)}><IconRefresh />Regenerate</Button>
@@ -129,16 +113,37 @@ export default function AskPage() {
                   <div className="flex flex-wrap gap-2">{t.followUps.map((f) => <Button key={f} variant="outline" className="h-auto whitespace-normal text-left" onClick={() => send(f)}>{f}</Button>)}</div>
                 </div>
               )}
+              </div>
+              {t.sources.length > 0 && (
+                <div className="min-w-0 space-y-3 border-t border-border bg-muted/45 p-4 sm:p-5 xl:border-l xl:border-t-0">
+                  <h3 className="kicker">{t.notFound ? "Closest passages (low relevance)" : "Sources"}</h3>
+                  {t.sources.map((s, i) => {
+                    const n = i + 1, cited = citedNumbers(t.a, t.sources.length).includes(n), marks = highlightSentences(s.chunk.text, `${t.q} ${t.a}`);
+                    return (
+                      <div key={s.chunk.id} id={`src-${t.id}-${n}`} className={cn("break-inside-avoid rounded-md border bg-card p-3 text-sm shadow-sm", t.active === n ? "border-primary ring-2 ring-primary/30" : "border-border", !cited && t.a && !t.notFound && "border-dashed shadow-none")}>
+                        <p className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+                          <span className="rounded bg-primary/15 px-1.5 font-semibold text-primary">{n}</span>
+                          <span>{s.chunk.docName}{s.chunk.page ? ` · p.${s.chunk.page}` : ""}</span>
+                          {docFor(s.chunk.docId) && <button type="button" onClick={() => setModal({ k: "source", docId: s.chunk.docId, page: s.chunk.page, passage: s.chunk.text, context: `${t.q} ${t.a}` })} aria-label={`Open source ${n} in the document`} className="-my-2 ml-auto min-h-11 rounded px-2 text-primary hover:underline print:hidden">View in document</button>}
+                        </p>
+                        <p className="whitespace-pre-line leading-relaxed"><Passage text={s.chunk.text} marks={marks} /></p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </Card>
           </article>
         ))}
         <div ref={endRef} />
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="sticky bottom-0 z-10 mt-6 flex gap-2 border-t border-border bg-background pb-2 pt-3 print:hidden">
+      <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="sticky bottom-0 z-10 mt-6 bg-background pb-2 pt-3 print:hidden">
+        <div className="flex gap-1.5 rounded-xl border border-foreground/25 bg-card p-1.5 shadow-lg focus-within:border-primary">
         <label htmlFor="q" className="sr-only">Ask a question about your documents</label>
         <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={docs.length ? (comparing ? "Ask something to compare…" : scope ? `Ask about ${scope}…  ( / )` : "Ask about your documents…  ( / )") : "Load a document, then ask…"} aria-keyshortcuts="/" autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-card px-4 py-2.5 text-sm" />
-        {streaming ? <Button type="button" variant="outline" onClick={stop}><IconStop width={14} height={14} />Stop</Button> : <Button type="submit" disabled={!q.trim()}>Ask</Button>}
+          className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm" />
+        {streaming ? <Button type="button" variant="outline" onClick={stop}><IconStop width={14} height={14} />Stop</Button> : <Button type="submit" className="px-6 disabled:!bg-muted disabled:!text-muted-foreground disabled:!opacity-100" disabled={!q.trim()}>Ask</Button>}
+        </div>
       </form>
     </div>
   );

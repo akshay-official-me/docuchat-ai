@@ -104,8 +104,8 @@ function Frame({ children }: { children: ReactNode }) {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
-      <Link href="/workspace/" className="flex items-center gap-2.5 rounded-lg px-2 py-2"><Logo /><span><span className="serif block text-lg font-semibold leading-none">DocuChat</span><span className="kicker mt-1 block truncate">{ws.settings.workspace}</span></span></Link>
-      <button type="button" onClick={() => setPal(true)} className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-muted-foreground hover:bg-muted">
+      <Link href="/workspace/" className="flex items-center gap-2.5 rounded-lg px-2 py-2"><Logo style={{ "--primary": "#a8365d", "--primary-foreground": "#fff7f9" } as React.CSSProperties} /><span className="min-w-0"><span className="serif block text-lg font-semibold leading-none">DocuChat</span><span className="kicker mt-1 block truncate">{ws.settings.workspace}</span></span></Link>
+      <button type="button" onClick={() => setPal(true)} className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted">
         <N.NSearch width={16} height={16} />Search or jump to…<kbd className="ml-auto rounded border border-border px-1.5 font-mono text-[11px]">⌘K</kbd>
       </button>
       <nav aria-label="Workspace" className="flex-1 space-y-4">
@@ -128,8 +128,8 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr] print:block">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh border-r border-border bg-card/50 lg:block print:hidden">{sidebar}</aside>
-      {nav && <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu"><button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setNav(false)} /><div className="rise absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] bg-background shadow-2xl">{sidebar}</div></div>}
+      <aside className="binding sticky top-0 hidden h-dvh lg:block print:hidden">{sidebar}</aside>
+      {nav && <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu"><button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setNav(false)} /><div className="binding rise absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] shadow-2xl">{sidebar}</div></div>}
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur sm:px-6 print:hidden">
           <button type="button" aria-label="Open menu" aria-expanded={nav} onClick={() => setNav(true)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-foreground/25 bg-card hover:bg-muted lg:hidden"><N.NMenu /></button>

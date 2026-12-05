@@ -80,6 +80,13 @@ button, a, summary, label { transition: background-color 150ms, transform 150ms;
 button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+/* The binding: oxblood book cloth for navigation, with the lemon highlighter as the bookmark on the open page. */
+.binding { --background: #4a1426; --foreground: #fbeff0; --card: #581c30; --muted: #65253b; --muted-foreground: #e2c3cc; --border: #7c3d54; --primary: #fbe44d; --primary-foreground: #231a1f; --ring: #fbe44d; background: #43111f; color: var(--foreground); }
+.dark .binding { --background: #2a111c; --card: #341723; --muted: #432030; --border: #54293b; background: #25101a; }
+.binding a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--hl); }
+.question { background: linear-gradient(transparent 62%, var(--hl-soft) 62%, var(--hl-soft) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (min-width: 640px) { .prose-answer { font-size: 1.1875rem; line-height: 1.75; } }
+
 @media print {
   body { background: #fff; color: #000; }
   header, footer, a[href="#main"] { display: none !important; }
