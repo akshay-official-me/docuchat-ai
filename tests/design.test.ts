@@ -10,7 +10,7 @@ describe("answer rendering", () => {
   it("leaves no space between the word, the citation chip and the full stop", () => {
     const h = html("Employees may work remotely [1].");
     expect(h).toContain("remotely<button");
-    expect(h).toMatch(/<\/button>\.<\/p>$/);
+    expect(h).toMatch(/<\/button>\.<\/span><\/p>$/); // word, chip and full stop share one unbreakable span
     expect(h).not.toMatch(/ <button/);
   });
   it("same for the read-only (shared) rendering", () => {
@@ -18,8 +18,8 @@ describe("answer rendering", () => {
   });
   it("keeps spaces between words and handles bold", () => {
     const h = html("**Ten** days [1] and more [2].");
-    expect(h).toContain("<strong>Ten</strong> days<button");
-    expect(h).toContain("</button> and more<button");
+    expect(h).toContain(`<strong>Ten</strong> <span class="whitespace-nowrap">days<button`);
+    expect(h).toContain(`</button></span> and <span class="whitespace-nowrap">more<button`);
   });
   it("citation buttons keep an accessible name", () => {
     expect(html("x [3].")).toContain('aria-label="Show source 3"');
