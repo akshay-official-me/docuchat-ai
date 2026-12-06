@@ -39,7 +39,7 @@ export function DailyBars({ data, label }: { data: DayPoint[]; label: string }) 
         })}
         <text x={pl + peak * bw + bw / 2} y={y(data[peak].total) - 5} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--foreground)">{data[peak].total}</text>
       </svg>
-      <p className="mt-1 min-h-5 text-xs text-muted-foreground" aria-live="polite">{hover !== null ? `${data[hover].label}: ${data[hover].total} questions, ${data[hover].notFound} with no answer found` : "Dark bars: answered. Highlighter-yellow: no answer found in the documents."}</p>
+      <p className="mt-1 min-h-5 text-xs text-muted-foreground" aria-live="polite">{hover !== null ? `${data[hover].label}: ${data[hover].total} questions, ${data[hover].notFound} with no answer found` : "Solid bars: answered. Highlighter-yellow: no answer found in the documents."}</p>
       <details className="mt-1"><summary className="min-h-11 cursor-pointer py-2 text-xs font-medium underline">Show the numbers</summary>
         <div className="max-h-56 overflow-auto"><table className="w-full text-left text-xs tabular-nums"><thead><tr><th className="py-1 pr-3">Day</th><th className="pr-3">Answered</th><th className="pr-3">No answer</th><th>Total</th></tr></thead><tbody>{data.map((d) => <tr key={d.day} className="border-t border-border"><td className="py-1 pr-3">{d.day}</td><td className="pr-3">{d.answered}</td><td className="pr-3">{d.notFound}</td><td>{d.total}</td></tr>)}</tbody></table></div>
       </details>

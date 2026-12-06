@@ -6,7 +6,7 @@ import { DailyBars, HBars, MixBar } from "@/components/app/charts";
 import { download } from "@/components/dialogs";
 import { NDownload } from "@/components/kit/nav-icons";
 import { useToast } from "@/components/app/toast";
-import { answeredRate, byDay, byUser, groupQuestions, levelMix, shortDoc, since, topDocs } from "@/lib/analytics";
+import { answeredRate, byDay, byUser, groupQuestions, levelMix, shortDoc, since, topDocs, weekendsQuiet } from "@/lib/analytics";
 import { logActivity, useWS } from "@/lib/store";
 
 export default function AnalyticsPage() {
@@ -16,7 +16,8 @@ export default function AnalyticsPage() {
   const ev = useMemo(() => since(ws?.events ?? [], days), [ws?.events, days]);
   if (!ws) return <div className="space-y-3"><Skeleton className="h-9 w-1/3" /><Skeleton className="h-64" /></div>;
   if (!ws.events.length) return <><PageHeader title="Analytics" /><Empty title="No usage yet" body="Ask a few questions and this page fills with real charts from your own usage." /></>;
-  const series = byDay(ev, days), mix = levelMix(ev), docs = topDocs(ev), users = byUser(ev), rate = answeredRate(ev);
+  const answered = ev.filter((e) => e.level !== "none");
+  const series = byDay(ev, days), mix = levelMix(ev), docs = topDocs(answered), users = byUser(ev), rate = answeredRate(ev);
   const gaps = groupQuestions(ev.filter((e) => e.level === "none").map((e) => e.q)).slice(0, 6);
   const active = series.filter((d) => d.total > 0).length;
   const peak = series.reduce((m, d) => (d.total > m.total ? d : m), series[0]);
@@ -35,13 +36,13 @@ export default function AnalyticsPage() {
         <Stat label="Busiest day" value={peak.total ? String(peak.total) : "0"} hint={peak.total ? peak.label : "No questions in range"} />
       </div>
       <Card className="mt-4 space-y-2"><h2 className="serif text-lg font-semibold">Which days are busiest?</h2>
-        <p className="text-sm text-muted-foreground">{peak.total ? `Peak: ${peak.total} questions on ${peak.label}. Weekends are quiet.` : "No questions in this range."}</p>
+        <p className="text-sm text-muted-foreground">{peak.total ? `Peak: ${peak.total} questions on ${peak.label}.${weekendsQuiet(series) ? " Weekends are quiet." : ""}` : "No questions in this range."}</p>
         <DailyBars data={series} label={`Questions per day over the last ${days} days. Peak ${peak.total} on ${peak.label}.`} /></Card>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card className="space-y-3"><h2 className="serif text-lg font-semibold">How confident are the answers?</h2>
           <MixBar label={`Confidence mix: ${mix.high} high, ${mix.medium} medium, ${mix.low} low, ${mix.none} not found`} parts={[{ name: "High", value: mix.high, fill: "var(--accent)" }, { name: "Medium", value: mix.medium, fill: "var(--warn)" }, { name: "Low", value: mix.low, fill: "var(--danger)" }, { name: "Not found", value: mix.none, fill: "var(--hl)" }]} /></Card>
         <Card className="space-y-3"><h2 className="serif text-lg font-semibold">Which documents get used?</h2>
-          <HBars label={`Most used: ${docs[0] ? shortDoc(docs[0].doc) : "none"}`} total={ev.length} rows={docs.map((d) => ({ name: shortDoc(d.doc), value: d.count }))} /></Card>
+          <HBars label={`Most used: ${docs[0] ? shortDoc(docs[0].doc) : "none"}`} total={answered.length} rows={docs.map((d) => ({ name: shortDoc(d.doc), value: d.count }))} /></Card>
         <Card className="space-y-3"><h2 className="serif text-lg font-semibold">Who asks the most?</h2>
           <HBars label="Questions by person" rows={users.map((u) => ({ name: u.user, value: u.count }))} /></Card>
         <Card className="space-y-3"><h2 className="serif text-lg font-semibold">Content gaps: what no document answered</h2>

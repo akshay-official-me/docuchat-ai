@@ -14,6 +14,12 @@ export function byDay(events: Ev[], days: number, now = Date.now()): DayPoint[] 
   for (const e of events) { const p = m.get(dayKey(e.t)); if (!p) continue; p.total++; if (e.level === "none") p.notFound++; else p.answered++; }
   return [...m.values()];
 }
+/** True only when the range has both kinds of day and a weekend day averages under half a weekday. */
+export function weekendsQuiet(series: DayPoint[]): boolean {
+  const avg = (end: boolean) => { const v = series.filter((d) => [0, 6].includes(new Date(`${d.day}T12:00:00`).getDay()) === end); return v.length ? v.reduce((s, d) => s + d.total, 0) / v.length : null; };
+  const we = avg(true), wd = avg(false);
+  return we !== null && wd !== null && we < wd / 2;
+}
 export function levelMix(events: Ev[]): Record<Level, number> {
   const o: Record<Level, number> = { high: 0, medium: 0, low: 0, none: 0 };
   for (const e of events) o[e.level]++;

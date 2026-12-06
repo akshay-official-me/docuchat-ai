@@ -74,9 +74,11 @@ export function seedEvents(now: number, days = 28): Ev[] {
   for (let d = days - 1; d >= 0; d--) {
     const day = new Date(now - d * DAY), wk = day.getDay();
     const n = wk === 0 || wk === 6 ? Math.floor(r() * 3) : 5 + Math.floor(r() * 12) + Math.floor((days - d) / 6);
+    // Keep each sample day on its own calendar day: around local midday, and never in the future.
+    const midnight = new Date(now - d * DAY).setHours(0, 0, 0, 0), to = Math.min(midnight + 16 * 3600_000, now), from = Math.min(midnight + 8 * 3600_000, midnight + (to - midnight) / 2);
     for (let i = 0; i < n; i++) {
       const p = r();
-      out.push({ t: now - d * DAY - Math.floor(r() * 8 * 3600_000), level: p < 0.6 ? "high" : p < 0.86 ? "medium" : p < 0.95 ? "low" : "none", mode: r() < 0.8 ? "demo" : "byok", doc: DOCS[Math.floor(r() * r() * 3)], user: NAMES[Math.floor(r() * 4)], q: p >= 0.95 ? GAPS[Math.floor(r() * GAPS.length)] : undefined, s: 1 });
+      out.push({ t: Math.floor(from + r() * (to - from)), level: p < 0.6 ? "high" : p < 0.86 ? "medium" : p < 0.95 ? "low" : "none", mode: r() < 0.8 ? "demo" : "byok", doc: DOCS[Math.floor(r() * r() * 3)], user: NAMES[Math.floor(r() * 4)], q: p >= 0.95 ? GAPS[Math.floor(r() * GAPS.length)] : undefined, s: 1 });
     }
   }
   return out.sort((a, b) => a.t - b.t);
