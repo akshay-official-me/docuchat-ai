@@ -7,7 +7,9 @@ import { IconCheck, IconUpload } from "@/components/kit/icons";
 import { NDownload, NTrash } from "@/components/kit/nav-icons";
 import { download } from "@/components/dialogs";
 import { useToast } from "@/components/app/toast";
+import { SAMPLE_NAME } from "@/lib/demo";
 import { ACCEPT } from "@/lib/parse";
+import { MSA_NAME, SEC_NAME } from "@/lib/seed-docs";
 import { logActivity } from "@/lib/store";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/cn";
@@ -38,6 +40,7 @@ export default function LibraryPage() {
     .filter((d) => (!folder || d.folder === folder) && (!tag || d.tags.includes(tag)) && (!text || (d.name + " " + d.tags.join(" ") + " " + d.folder).toLowerCase().includes(text.toLowerCase())))
     .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "size" ? words(b) - words(a) : b.addedAt - a.addedAt), [docs, folder, tag, text, sort]);
   const allOn = shown.length > 0 && shown.every((d) => sel.has(d.id));
+  const missingSample = [SAMPLE_NAME, SEC_NAME, MSA_NAME].some((n) => !docs.some((d) => d.name === n));
   const picked = docs.filter((d) => sel.has(d.id));
   const flip = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -53,7 +56,7 @@ export default function LibraryPage() {
   return (
     <div>
       <PageHeader title="Library" sub="Everything you can ask about. Files are parsed and stored in this browser, nothing is uploaded."
-        actions={<><Button variant="outline" onClick={() => w.setModal({ k: "import" })}>Web page / paste</Button><Button onClick={() => void w.loadSamples().then((n) => toast(n ? `Added ${n} sample document${n === 1 ? "" : "s"}.` : "Samples are already here."))}>Load samples</Button></>} />
+        actions={<><Button variant="outline" onClick={() => w.setModal({ k: "import" })}>Web page / paste</Button>{ready && missingSample && docs.length > 0 && <Button variant="outline" onClick={() => void w.loadSamples().then((n) => toast(n ? `Added ${n} sample document${n === 1 ? "" : "s"}.` : "Samples are already here."))}>Load samples</Button>}<Button onClick={() => drop.current?.click()}>Upload files</Button></>} />
       <label onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); void onFiles(e.dataTransfer.files); }}
         className={cn("mb-6 flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed p-6 text-center text-sm focus-within:outline-2 focus-within:outline-ring", drag ? "border-primary bg-primary/5" : "border-border hover:bg-muted")}>
         <IconUpload className="text-primary" /><span className="font-medium">Drop files here or click to upload</span>
