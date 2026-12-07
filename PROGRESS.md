@@ -18,3 +18,5 @@ v3 SaaS upgrade (2 Dec): multi-page app under src/app/workspace/* (Overview wiza
 Live (3f73b12): all routes 200 on docuchat-ai.pages.dev; live e2e chromium+firefox pass (1 flaky timeout on first run, passed on rerun). Waiting on QA.
 
 Design audit (5 Dec): reading room replaces Overview/wizard/stat cards; spine nav (mobile drawer); demo preloads 3 docs + 4 answers once (src/lib/preload.ts, ws.preloaded); ask box on top, newest first, older folded; Sources button holds collection/ticks/compare; library wraps file names, one Filter & sort button on mobile. Gates: lint, tsc, 60 unit, build, e2e chromium+firefox (axe chromium). Waiting on QA.
+
+Theme fix (7 Dec): theme script moved from a hand-written <head> to the top of <body> (React #418 on some loads dropped saved dark mode); ThemeKeeper re-applies it without eval; browser tests now serve out/ with public/_headers.

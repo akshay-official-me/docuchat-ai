@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Literata, Spline_Sans_Mono } from "next/font/google";
 import { AISettingsProvider } from "@/lib/ai-settings";
-import { themeInitScript } from "@/components/kit/theme-toggle";
+import { ThemeKeeper, themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
 const serif = Literata({ variable: "--f-serif", subsets: ["latin"], axes: ["opsz"] });
@@ -31,8 +31,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${body.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body className="flex min-h-full flex-col"><AISettingsProvider>{children}</AISettingsProvider></body>
+      <body className="flex min-h-full flex-col">
+        {/* Keep this in <body>: a hand-written <head> here made React hydrate <body> from inside <head> on some loads (#418). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <ThemeKeeper />
+        <AISettingsProvider>{children}</AISettingsProvider>
+      </body>
     </html>
   );
 }
