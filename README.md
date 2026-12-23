@@ -98,7 +98,7 @@ Your documents and chat are stored only in this browser (IndexedDB); "Delete all
 - Retrieval quality on very large documents is limited by in-browser memory; this is a demo, not a vector database.
 
 ---
-**Built by Akshay Kumar — available for freelance AI & full-stack projects.** Profiles: _links to be added_. MIT licensed.
+**Built by [Akshay Kumar](https://akshay.ceo/) — available for freelance AI & full-stack projects.** MIT licensed. Case study: [akshay.ceo/works/docuchat-ai](https://akshay.ceo/works/docuchat-ai/).
 
 ## Auto-deploy
 

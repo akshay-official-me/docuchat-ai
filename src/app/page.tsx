@@ -64,7 +64,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">Portfolio demo by Akshay Kumar · <a className="underline" href="https://github.com/akshay-official-me/docuchat-ai">Source</a> · Fictional sample data</footer>
+      <footer className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">Portfolio demo by <a className="inline-flex min-h-11 items-center underline" href="https://akshay.ceo/" target="_blank" rel="noopener">Akshay Kumar</a> · <a className="underline" href="https://github.com/akshay-official-me/docuchat-ai">Source</a> · Fictional sample data</footer>
     </>
   );
 }
